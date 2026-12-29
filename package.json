@@ -1,0 +1,36 @@
+{
+  "name": "axiom",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node test.js",
+    "build": "node build.js"
+  },
+  "keywords": [],
+  "author": "Wu Xuan",
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1",
+    "@codemirror/lang-cpp": "^6.0.3",
+    "@codemirror/legacy-modes": "^6.5.5",
+    "@codemirror/theme-one-dark": "^6.1.3",
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@live-codes/clang-wasm": "^0.3.0",
+    "codemirror": "^6.0.2",
+    "dompurify": "^3.5.2",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "iverilog-wasm": "^12.0.0-rc.1",
+    "katex": "^0.19.4",
+    "lucide": "^1.96.0",
+    "mathjs": "^15.3.0",
+    "pdfjs-dist": "^6.5.438"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}

@@ -1,0 +1,15 @@
+node_modules/
+www/
+release/
+*.jks
+*.keystore
+*.apk
+*.idsig
+*.exe
+*.ipa
+*.zip
+*.pdf
+.env*
+.DS_Store
+*.log
+ios/App/CapApp-SPM/symlinks/

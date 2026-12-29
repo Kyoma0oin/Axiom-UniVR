@@ -1,0 +1,22 @@
+<svg viewBox="0 0 360 250" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="top" x2="1" y2="1"><stop stop-color="#f8f6ff"/><stop offset="1" stop-color="#ae98ff"/></linearGradient>
+<linearGradient id="page"><stop stop-color="#bfabff"/><stop offset=".48" stop-color="#fbf8ff"/><stop offset="1" stop-color="#b8b0fb"/></linearGradient>
+<linearGradient id="cover" x2="1" y2="1"><stop stop-color="#947dff"/><stop offset="1" stop-color="#5042ce"/></linearGradient>
+<g id="book"><path d="M75 132L190 73L287 125V149L174 208L75 156Q63 149 75 132" fill="#31278c"/>
+<path d="M77 130L174 180L283 124V145L174 202L77 151Q68 147 77 130" fill="url(#page)"/>
+<path d="M78 131L174 179V203L78 153Q67 148 78 131" fill="currentColor"/><path d="M75 129L188 71L288 122L174 183L75 132" fill="currentColor" stroke="#382793" stroke-width="1.5"/>
+<path d="M175 186L281 131M175 191L281 136M175 196L281 141" fill="none" stroke="#9e8ae0" opacity=".55"/>
+<path d="M92 141v16m6-13v16m44 6v16" stroke="#fff" opacity=".64" stroke-width="3"/></g>
+</defs>
+<g fill="none" stroke="#d7ccff" opacity=".35"><ellipse cx="187" cy="135" rx="170" ry="78" transform="rotate(-22 187 135)"/><ellipse cx="187" cy="135" rx="156" ry="101" transform="rotate(32 187 135)" stroke-dasharray="4 7"/></g>
+<ellipse cx="180" cy="207" rx="102" ry="16" fill="#251065" opacity=".28"/>
+<use href="#book" transform="translate(0 11)" color="#9981ff"/>
+<use href="#book" transform="translate(9 -20)" color="#c0f6ad"/>
+<use href="#book" transform="translate(-6 -53)" color="#7650ef"/>
+<path d="M69 76L182 18L282 69L168 129Z" fill="url(#top)" stroke="white"/><path d="M83 83L196 25" stroke="#9280e1" fill="none"/>
+<g fill="none" stroke="#5d42d7" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M165 57l-26 4 6 14m62-3 6 14-26 4m-19 0 15-33"/></g>
+<path d="M222 108l16-9v33l-8-3-8 12Z" fill="#ff9567"/>
+<g fill="#caff9f"><path id="s" d="M45 37Q45 57 64 59Q46 60 45 81Q42 61 24 59Q42 57 45 37"/><use href="#s" transform="translate(275 89) scale(.75)"/><circle cx="299" cy="40" r="4"/></g>
+<g fill="#fff"><use href="#s" transform="translate(40 170) scale(.4)"/><use href="#s" transform="translate(215 2) scale(.34)"/><circle cx="99" cy="36" r="3"/><circle cx="312" cy="173" r="3"/></g>
+</svg>
