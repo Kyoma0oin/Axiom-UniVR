@@ -2,14 +2,42 @@
 
 **Sviluppata da Wu Xuan** per il primo anno di Informatica a Verona, Borgo Roma, 2026/27. Applicazione indipendente, in italiano.
 
-## Prima apertura
+## Scarica e installa Axiom 1.0 Beta
 
-- Windows x64. Esegui Axiom-Windows-x64.exe. Richiede il runtime Microsoft Edge WebView2 aggiornato. Eseguibile portatile senza firma Authenticode.
-- Android. Installa Axiom-Android.apk su un dispositivo Android 8 o successivo con Android System WebView aggiornato. Firma locale per questa build. Esporta il backup prima di disinstallare o cambiare firma.
-- Linux amd64. Installa il pacchetto con `sudo apt install ./Axiom-Linux-amd64.deb` dalla cartella del file e apri Axiom dal menu.
-- Mac Intel o Apple Silicon. Estrai l’archivio e copia Axiom.app in Applicazioni. Build non notarizzata. Se macOS ne impedisce l’avvio, puoi compilare dai sorgenti con Go e Node. 
-- Linux e macOS aprono il motore Chromium disponibile in modalità app o il browser predefinito. Il server incorporato ascolta solo su 127.0.0.1, porta 42681. Nella modalità di ripiego il servizio termina dopo tre minuti senza richieste. Se lo riapri subito, puoi visitare http://127.0.0.1:42681/ nel medesimo browser.
-- iPhone e iPad. Progetto Xcode incluso. Richiede Mac, Xcode, dipendenze Swift e configurazione del team per la firma. Non è incluso un IPA.
+Scegli il tuo dispositivo. I link scaricano i file della [release v1.0.0-beta.1](https://github.com/Kyoma0oin/Axiom-UniVR/releases/tag/v1.0.0-beta.1) senza richiedere un account GitHub.
+
+| Sistema | Download | Come avviare Axiom |
+| --- | --- | --- |
+| Windows 10 e 11 · x64 | [Scarica EXE](https://github.com/Kyoma0oin/Axiom-UniVR/releases/download/v1.0.0-beta.1/Axiom-Windows-x64.exe) · 45,3 MiB | Apri l’eseguibile portatile. Richiede Microsoft Edge WebView2 aggiornato. |
+| Android 8 o successivo | [Scarica APK](https://github.com/Kyoma0oin/Axiom-UniVR/releases/download/v1.0.0-beta.1/Axiom-Android.apk) · 32,6 MiB | Apri il file sul telefono e segui le istruzioni di installazione. Aggiorna Android System WebView. |
+| Linux · Debian e Ubuntu amd64 | [Scarica DEB](https://github.com/Kyoma0oin/Axiom-UniVR/releases/download/v1.0.0-beta.1/Axiom-Linux-amd64.deb) · 34,6 MiB | Dalla cartella del download esegui `sudo apt install ./Axiom-Linux-amd64.deb`, poi apri Axiom dal menu. |
+| macOS · Apple Silicon e Intel | [Scarica ZIP universale](https://github.com/Kyoma0oin/Axiom-UniVR/releases/download/v1.0.0-beta.1/Axiom-macOS-Universal.zip) · 69,5 MiB | Estrai lo ZIP e trascina `Axiom.app` in Applicazioni. |
+| iPhone e iPad · iOS e iPadOS 16 o successivi | [Scarica i sorgenti con il progetto Xcode](https://github.com/Kyoma0oin/Axiom-UniVR/archive/refs/tags/v1.0.0-beta.1.zip) | Richiede un Mac. Segui le [istruzioni di compilazione](#iphone-e-ipad). Non è disponibile un IPA firmato. |
+
+[Note della versione e tutti i file](https://github.com/Kyoma0oin/Axiom-UniVR/releases/tag/v1.0.0-beta.1) · [Impronte SHA-256 dei pacchetti](https://github.com/Kyoma0oin/Axiom-UniVR/releases/download/v1.0.0-beta.1/SHA256SUMS.txt) · [Codice sorgente della beta](https://github.com/Kyoma0oin/Axiom-UniVR/archive/refs/tags/v1.0.0-beta.1.zip)
+
+### Prima di installare
+
+- Windows usa un eseguibile senza firma Authenticode. Il pacchetto macOS non è notarizzato. Se il sistema ne impedisce l’avvio, puoi [compilare dai sorgenti](#sviluppo).
+- L’APK Android è firmato localmente. Prima di disinstallare l’app o cambiare firma, esporta i progressi da **Impostazioni**.
+- Linux e macOS aprono Chromium in modalità app o il browser predefinito. Il server incorporato ascolta solo su `127.0.0.1:42681`. Con il browser predefinito il servizio termina dopo tre minuti senza richieste. Se riapri la finestra subito dopo averla chiusa, puoi visitare [Axiom in locale](http://127.0.0.1:42681/) nello stesso browser.
+
+### iPhone e iPad
+
+1. Sul Mac estrai lo [ZIP del progetto](https://github.com/Kyoma0oin/Axiom-UniVR/archive/refs/tags/v1.0.0-beta.1.zip). Apri il Terminale nella cartella che contiene `package.json`.
+2. Con Node.js 24, npm e Xcode installati, esegui i comandi seguenti.
+
+   ```sh
+   npm ci
+   npm run build
+   npx cap sync ios
+   npx cap open ios
+   ```
+
+3. In Xcode seleziona il target **App** e scegli il tuo team in **Signing & Capabilities**. Se serve, imposta un identificatore univoco per l’app.
+4. Collega l’iPhone o l’iPad, selezionalo come destinazione ed esegui **Product → Run**.
+
+La versione iOS richiede ancora il collaudo su dispositivo.
 
 ## Percorso consigliato
 
@@ -33,10 +61,6 @@ python3 -m http.server 8320 --bind 127.0.0.1 --directory www
 ```
 
 Per l’avvio desktop, dopo la build usa `go run .`. Per generare i pacchetti desktop da Linux usa `python3 package_desktop.py` con dpkg-deb installato. Per iOS esegui `npx cap sync ios` e `npx cap open ios` su macOS. Per Android occorrono JDK 21, zip, Android SDK 35 e una chiave locale. Definisci le variabili BT (cartella build-tools 35), JAR (percorso android.jar), KEYSTORE (chiave personale) e KEYPASS (password locale) ed esegui `bash android/build.sh`. Le chiavi non sono distribuite.
-
-## GitHub
-
-Il progetto è pronto per un repository privato. Se il repository non esiste, dalla directory estratta e con GitHub CLI autenticato sul proprio account esegui `python3 github_private.py` oppure `py github_private.py` su Windows. Lo script usa solo i file sorgente elencati nel manifesto, non include il contenuto della cartella superiore e non sovrascrive repository preesistenti.
 
 ## Componenti
 
