@@ -13,12 +13,20 @@
   </head>
   <body>
     <aside></aside>
+    <button
+      class="scrim"
+      tabindex="-1"
+      aria-label="Chiudi menu"
+      onclick="document.body.classList.remove('open')"
+    ></button>
+    <nav aria-label="Scorciatoie"></nav>
     <div id="body">
       <header></header>
       <main></main>
     </div>
     <div id="message" role="status"></div>
     <dialog></dialog>
+    <dialog id="timerModal" aria-label="Pomodoro"></dialog>
     <script type="module" src="app.js"></script>
   </body>
 </html>

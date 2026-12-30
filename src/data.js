@@ -1238,3 +1238,281 @@ add(
     ];
   },
 );
+
+// New IDs are appended to preserve saved lessons, exam seeds and bookmarks.
+course = 0;
+part = "I";
+unit = "Operazioni e geometria";
+add(
+  "Prodotto di matrici",
+  "(AB)_{ij}=\\sum_{k=1}^n a_{ik}b_{kj}",
+  "Per la casella in posizione (i,j) prendi la riga i del primo fattore e la colonna j del secondo. Moltiplica a coppie e somma.",
+  "Il prodotto di una matrice m×n per una n×p ha m righe e p colonne. La colonna j del risultato è l’immagine tramite A della colonna j di B.",
+  "Controlla le dimensioni interne e l’ordine dei fattori. In generale AB e BA sono diversi.",
+  (a, b, c, d) => [
+    `Calcola ${mat([a, b], [1, c])} $\\cdot$ ${mat([d, 1], [2, 0])}. Scrivi le quattro entrate per righe.`,
+    `${a * d + 2 * b} ${a} ${d + 2 * c} 1`,
+    `Le due dimensioni interne valgono 2. Ogni casella è la somma di due prodotti.`,
+    `Prima riga. Con la prima colonna ottieni $${a}\\cdot ${d}+${b}\\cdot 2=${a * d + 2 * b}$, con la seconda $${a}\\cdot1+${b}\\cdot0=${a}$.`,
+    `Seconda riga. Calcola $1\\cdot ${d}+2\\cdot ${c}=${d + 2 * c}$ e $1\\cdot1+${c}\\cdot0=1$.`,
+  ],
+);
+add(
+  "Distanza tra due punti",
+  "d(P,Q)=\\sqrt{\\sum_i(q_i-p_i)^2}",
+  "Il segmento che congiunge i punti è l’ipotenusa del triangolo costruito con le differenze delle coordinate.",
+  "La distanza euclidea è la norma del vettore differenza. È simmetrica perché cambiando l’ordine si invertono i segni prima del quadrato.",
+  "Non sommare direttamente gli spostamenti con segno.",
+  (a, b, c) => [
+    `Quanto distano P = (${a}, ${b + 4 * c}) e Q = (${a + 3 * c}, ${b})?`,
+    5 * c,
+    `Sottrai P da Q. Le componenti sono ${3 * c} e −${4 * c}.`,
+    `Somma i quadrati. $${(3 * c) ** 2}+${(4 * c) ** 2}=${25 * c * c}$.`,
+    `Prendi la radice non negativa. $\\sqrt{${25 * c * c}}=${5 * c}$.`,
+  ],
+);
+course = 1;
+part = "II";
+unit = "Prestazioni e memoria";
+add(
+  "Tempo CPU e CPI medio",
+  "T=\\frac{\\sum_i N_i\\,CPI_i}{f}",
+  "Ogni gruppo di istruzioni consuma un certo numero di cicli. Sommali e dividili per la frequenza del processore.",
+  "Il CPI medio è la media dei cicli per istruzione pesata sulla frequenza di ciascuna classe. Usando milioni di istruzioni e MHz il quoziente è in secondi.",
+  "La media aritmetica dei CPI è corretta solo per gruppi di uguale peso o casi coincidenti.",
+  (a, b, c, d) => [
+    `La CPU lavora a ${d * 100} MHz. Esegue ${a} milioni di istruzioni da 1 ciclo e ${b} milioni da ${c + 1} cicli. Quanti secondi servono? Puoi dare una frazione.`,
+    `${a + b * (c + 1)}/${100 * d}`,
+    `Il primo gruppo richiede ${a} milioni di cicli. Il secondo ${b} × ${c + 1} = ${b * (c + 1)} milioni.`,
+    `Il totale è ${a + b * (c + 1)} milioni di cicli per ${a + b} milioni di istruzioni.`,
+    `Un MHz equivale a un milione di cicli al secondo. Dividi ${a + b * (c + 1)} per ${100 * d}.`,
+  ],
+);
+add(
+  "Pagine virtuali e offset",
+  "A=p\\,B+d,\\quad 0\\le d<B",
+  "Dividi l’indirizzo per i byte in una pagina. Il quoziente intero dà la pagina e il resto la posizione al suo interno.",
+  "Nella traduzione da indirizzi virtuali a fisici cambia il numero di pagina. I bit meno significativi rimangono identici per pagine allineate di uguali dimensioni.",
+  "Gli indirizzi iniziano da zero. Una pagina di B byte termina all’offset B−1.",
+  (a, b, c, d, p) => {
+    const size = 2 ** (8 + p(6)),
+      off = c * 5 + d,
+      address = a * size + off;
+    return [
+      `Con pagine da ${size} byte, l’indirizzo virtuale ${address} viene mappato nel frame ${b}. Indica pagina virtuale, offset e indirizzo fisico in decimale.`,
+      `${a} ${off} ${b * size + off}`,
+      `Dividi ${address} per ${size}. La parte intera è ${a}.`,
+      `Il resto vale ${address} − ${a * size} = ${off}. È inferiore alla dimensione della pagina.`,
+      `La base del frame è ${b} × ${size} = ${b * size}. Riaggiungi ${off} e ottieni ${b * size + off}.`,
+    ];
+  },
+);
+course = 2;
+part = "I";
+unit = "Calcolo differenziale";
+add(
+  "Limiti di potenze e forma 1 elevato a infinito",
+  "\\lim_{x\\to0}(1+ax)^{b/x}=e^{ab}",
+  "Una base vicinissima a uno viene moltiplicata per sé un numero crescente di volte. Il logaritmo permette di leggere la competizione tra i due effetti.",
+  "Per una base positiva riscrivi la potenza come esponenziale del prodotto tra esponente e logaritmo della base. Usa il limite di ln(1+t)/t per t che tende a zero e la continuità dell’esponenziale.",
+  "La sola base che tende a uno non determina il limite della potenza.",
+  (a, b, c) => [
+    `Calcola $\\lim_{x\\to0}(1+${a}x)^{${b}/(${c}x)}=e^L$. Indica solo L.`,
+    `${a * b}/${c}`,
+    `La base è positiva per x abbastanza vicino a zero. Il logaritmo della potenza è $\\frac{${b}}{${c}x}\\ln(1+${a}x)$.`,
+    `Moltiplica e dividi per ${a}. Ottieni $\\frac{${a * b}}{${c}}\\frac{\\ln(1+${a}x)}{${a}x}$.`,
+    `Il secondo fattore tende a 1. L’esponente cercato è $${a * b}/${c}$ e il limite è $e^{${a * b}/${c}}$.`,
+  ],
+);
+add(
+  "Derivazione logaritmica",
+  "(u^v)'=u^v\\left(v'\\ln u+v\\frac{u'}u\\right)",
+  "Quando sia la base sia l’esponente dipendono da x, il logaritmo trasforma la potenza in un prodotto.",
+  "Con u positiva e u,v derivabili, poniamo y=u elevata a v. La derivata di ln y è y′/y. Deriviamo v ln u con la regola del prodotto e moltiplichiamo per y.",
+  "La regola della potenza con esponente costante perde il termine che contiene la derivata dell’esponente.",
+  (a, b) => [
+    `Se $f(x)=x^{${a}x+${b}}$ per x positivo, quanto vale $f'(1)$?`,
+    a + b,
+    `Prendi il logaritmo. $\\ln f=(${a}x+${b})\\ln x$.`,
+    `La regola del prodotto dà $f'/f=${a}\\ln x+(${a}x+${b})/x$.`,
+    `Poiché $\\ln 1=0$ e $f(1)=1$, ottieni $f'(1)=${a}+${b}=${a + b}$.`,
+  ],
+);
+part = "II";
+unit = "Integrali, serie e più variabili";
+add(
+  "Integrazione per parti",
+  "\\int u\\,dv=uv-\\int v\\,du",
+  "Scegli un fattore che si semplifica derivandolo e un altro che sai integrare.",
+  "La regola deriva dall’integrazione della derivata di un prodotto. Per funzioni di classe C¹ su un intervallo chiuso valuta il termine uv ai due estremi.",
+  "Il segno del secondo integrale è negativo. Per un integrale definito conserva gli estremi.",
+  (a, b) => [
+    `Per $I=\\int_0^1 (${a}x+${b})e^x\\,dx=Ae+B$, scrivi A e B separati da uno spazio.`,
+    `${b} ${a - b}`,
+    `Scegli $u=${a}x+${b}$, quindi $du=${a}\\,dx$. Una primitiva di $e^x$ è $e^x$.`,
+    `Il termine di bordo vale $(${a + b})e-${b}$. Devi sottrarre $${a}(e-1)$.`,
+    `Raccogli i coefficienti di e e i termini costanti. Hai $A=${a + b}-${a}=${b}$ e $B=${a}-${b}=${a - b}$.`,
+  ],
+);
+course = 3;
+part = "I";
+unit = "Insiemi e relazioni";
+add(
+  "Prodotto cartesiano e relazioni",
+  "|\\mathcal P(A\\times B)|=2^{|A|\\,|B|}",
+  "Una relazione da A a B è una scelta di caselle in una tabella con una riga per elemento di A e una colonna per elemento di B.",
+  "Una relazione binaria è un sottoinsieme del prodotto cartesiano. Per ogni coppia scegli in modo indipendente se includerla.",
+  "Una relazione qualunque può contenere molte coppie con la stessa prima componente.",
+  (a, b, c, d, p) => {
+    const m = 2 + p(4),
+      n = 1 + p(4);
+    return [
+      `Se A ha ${m} elementi e B ne ha ${n}, quante relazioni diverse da A a B puoi costruire?`,
+      2 ** (m * n),
+      `Il prodotto cartesiano ha ${m} × ${n} = ${m * n} coppie.`,
+      "Ogni coppia ha due possibilità, presente o assente. Le scelte sono indipendenti.",
+      `Moltiplica due per sé ${m * n} volte. Ottieni $2^{${m * n}}=${2 ** (m * n)}$ relazioni, inclusa quella vuota.`,
+    ];
+  },
+);
+unit = "Numeri e strutture";
+add(
+  "Somma dei quadrati per induzione",
+  "\\sum_{k=1}^n k^2=\\frac{n(n+1)(2n+1)}6",
+  "La formula elimina la necessità di sommare ogni quadrato. Controllala sul primo numero e verifica come cambia aggiungendo un termine.",
+  "Nel passo induttivo aggiungi (n+1)² alla formula per n. Raccogli (n+1)/6 e fattorizza 2n²+7n+6 in (n+2)(2n+3). Ottieni esattamente la formula per n+1.",
+  "Verificare alcuni numeri non dimostra l’identità per ogni naturale.",
+  (a, b) => {
+    let n = a + b;
+    return [
+      `Calcola $1^2+2^2+\\cdots+${n}^2$.`,
+      (n * (n + 1) * (2 * n + 1)) / 6,
+      "Per n=1 il membro destro dà 1 e coincide con la somma.",
+      "Per passare da n a n+1 aggiungi (n+1)². Dopo aver raccolto (n+1)/6 resta (n+2)(2n+3).",
+      `Sostituisci n = ${n}. Ottieni ${n} × ${n + 1} × ${2 * n + 1} / 6 = ${(n * (n + 1) * (2 * n + 1)) / 6}.`,
+    ];
+  },
+);
+course = 4;
+part = "I";
+unit = "Simulazione di codice C";
+add(
+  "Cicli annidati triangolari",
+  "\\sum_{i=0}^{n-1}(i+1)=\\frac{n(n+1)}2",
+  "Conta le esecuzioni del ciclo interno per ciascun valore dell’indice esterno. Le righe crescono di un elemento per volta.",
+  "Il limite incluso j ≤ i permette i+1 passaggi partendo da zero. La somma totale è un numero triangolare. Il costo cresce quadraticamente in n.",
+  "Controlla se l’estremo superiore è incluso prima di contare.",
+  (a, b) => [
+    `In C, int s=0; for(int i=0;i<${a};i++) for(int j=0;j<=i;j++) s+=${b}; Quanto vale s alla fine?`,
+    (a * (a + 1) * b) / 2,
+    `Per i = 0 esegui il corpo una volta. Per i = 1 lo esegui due volte. L’ultimo i è ${a - 1}.`,
+    `Il corpo viene eseguito da 1 a ${a} volte per riga. In totale ${a} × ${a + 1} / 2 = ${(a * (a + 1)) / 2} volte.`,
+    `A ogni passaggio aggiungi ${b}. Il valore finale è ${(a * (a + 1) * b) / 2}.`,
+  ],
+);
+part = "II";
+unit = "Dati e memoria";
+add(
+  "Puntatori e modifica di un array",
+  "*(p+k)=p[k]",
+  "Immagina il puntatore come un segnalibro. L’indice zero indica l’elemento su cui è appoggiato.",
+  "La somma di un intero a un puntatore avanza di un numero di elementi del tipo puntato. La scrittura attraverso il puntatore modifica l’oggetto originale.",
+  "Puoi formare un puntatore appena oltre la fine dell’array, ma non puoi dereferenziarlo.",
+  (a, b, c, d) => [
+    `Dato il codice C int v[]={${a},${b},${c},${d}}; int *p=v+1; p[1]+=*p; *(p+2)=p[1]-v[0]; scrivi i quattro valori finali di v.`,
+    `${a} ${b} ${c + b} ${c + b - a}`,
+    `p punta a v[1], quindi *p vale ${b}.`,
+    `p[1] identifica v[2]. L’assegnamento composto somma ${b} a ${c}, ottenendo ${b + c}.`,
+    `p+2 punta a v[3]. Usa il valore già aggiornato di v[2] e sottrai ${a}. Rimane ${b + c - a}.`,
+  ],
+);
+course = 5;
+part = "II";
+unit = "Statistica descrittiva";
+add(
+  "Mediana di un campione pari",
+  "m=\\frac{x_{(n/2)}+x_{(n/2+1)}}2",
+  "Metti le osservazioni in ordine e fai la media dei due valori centrali.",
+  "Le parentesi nell’indice indicano la posizione dopo l’ordinamento, numerata da 1. La mediana riduce l’effetto dei valori estremi sulla misura del centro.",
+  "La mediana si calcola anche con dati ripetuti. Mantieni tutte le occorrenze.",
+  (a, b, c, d) => {
+    let v = [a, b, c, d, a + c, b + d].sort((x, y) => x - y);
+    return [
+      `Calcola la mediana dei dati ${[a, b, c, d, a + c, b + d].join(", ")}.`,
+      `${v[2] + v[3]}/2`,
+      `Ordina i valori. Ottieni ${v.join(", ")}.`,
+      `Le posizioni centrali sono la terza e la quarta. Leggi ${v[2]} e ${v[3]}.`,
+      `Fai la media. (${v[2]} + ${v[3]}) / 2 = ${(v[2] + v[3]) / 2}.`,
+    ];
+  },
+);
+unit = "Probabilità";
+add(
+  "Estrazioni senza reinserimento",
+  "P(R_1\\cap R_2)=\\frac rN\\cdot\\frac{r-1}{N-1}",
+  "Dopo una prima estrazione rossa la seconda scelta avviene tra una pallina rossa in meno e una pallina totale in meno.",
+  "Usa la regola del prodotto con la probabilità del secondo evento condizionata al primo. L’assenza di reinserimento crea dipendenza.",
+  "Non moltiplicare due volte la probabilità iniziale.",
+  (a, b) => [
+    `Un’urna contiene ${a} rosse e ${b} blu. Peschi due palline senza reinserimento. Qual è la probabilità di due rosse?`,
+    `${a * (a - 1)}/${(a + b) * (a + b - 1)}`,
+    `All’inizio hai ${a} successi su ${a + b}.`,
+    `Dopo una rossa restano ${a - 1} rosse su ${a + b - 1} palline.`,
+    `Moltiplica le due probabilità. Ottieni $\\frac{${a * (a - 1)}}{${(a + b) * (a + b - 1)}}$.`,
+  ],
+);
+course = 6;
+part = "CLA";
+unit = "Use of English";
+add(
+  "Gerundio o infinito",
+  "\\text{avoid doing}\\quad / \\quad\\text{decide to do}",
+  "In inglese la forma del secondo verbo dipende da quello che lo precede.",
+  "Verbi come avoid, suggest ed enjoy richiedono la forma in -ing. Decide, agree e manage reggono normalmente un infinito con to.",
+  "Impara le coppie con un esempio completo e controlla se il verbo regge una preposizione.",
+  (a, b, c, d, p) => {
+    const [lead, verb, tail, answer, rule] = [
+      ["He avoided", "open", "the unknown attachment", "opening", "avoid"],
+      ["They decided", "test", "the software again", "to test", "decide"],
+      ["I enjoy", "read", "scientific papers", "reading", "enjoy"],
+      ["We agreed", "share", "the notes", "to share", "agree"],
+      ["She suggested", "meet", "in the library", "meeting", "suggest"],
+      ["I managed", "fix", "the bug", "to fix", "manage"],
+    ][p(6)];
+    return [
+      `Completa con la forma corretta di “${verb}”. ${lead} ___ ${tail}.`,
+      answer,
+      `Il verbo che determina la costruzione è “${rule}”.`,
+      `Dopo “${rule}” scegli ${answer.startsWith("to ") ? "to seguito dall’infinito" : "il gerundio in -ing"}.`,
+      `Rileggi la frase. ${lead} ${answer} ${tail}.`,
+    ];
+  },
+);
+unit = "Writing e lessico";
+add(
+  "Connettivi di contrasto",
+  "\\text{despite + noun}\\quad / \\quad\\text{although + clause}",
+  "Entrambe le forme introducono un contrasto. Guarda cosa viene subito dopo lo spazio.",
+  "Although introduce una subordinata con soggetto e verbo. Despite può reggere un sintagma nominale o una forma in -ing.",
+  "Evita despite of. L’espressione alternativa è in spite of.",
+  (a, b, c, d, p) => {
+    const [phrase, rest, clause] = [
+      ["it was late", "we finished the test", true],
+      ["the delay", "the class started on time", false],
+      ["the heavy traffic", "they arrived early", false],
+      ["she was tired", "she completed the report", true],
+      ["having little time", "I reviewed the notes", false],
+      ["the code compiled", "the test failed", true],
+    ][p(6)];
+    const answer = clause ? "Although" : "Despite";
+    return [
+      `Scegli “although” o “despite”. ___ ${phrase}, ${rest}.`,
+      answer,
+      `Isola il primo gruppo di parole, “${phrase}”.`,
+      clause
+        ? "Trovi un soggetto e un verbo di modo finito. Devi introdurre una frase."
+        : "Il gruppo è nominale o in -ing. Scegli la preposizione.",
+      `${answer} ${phrase}, ${rest}.`,
+    ];
+  },
+);

@@ -13,7 +13,7 @@ with tempfile.TemporaryDirectory() as d:
     for folder in ['DEBIAN','usr/bin','usr/share/applications','usr/share/pixmaps']:
         (tree/folder).mkdir(parents=True,exist_ok=True)
     (tree/'DEBIAN/control').write_text("""Package: axiom-univr
-Version: 1.0.0
+Version: 1.1.0~beta1
 Architecture: amd64
 Maintainer: Wu Xuan
 Depends: xdg-utils
@@ -34,7 +34,7 @@ Terminal=false
     app=tmp/'Axiom.app/Contents'
     (app/'MacOS').mkdir(parents=True)
     (app/'Resources').mkdir()
-    (app/'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleName='Axiom',CFBundleDisplayName='Axiom',CFBundleIdentifier='it.wuxuan.axiom',CFBundleShortVersionString='1.0.0',CFBundleVersion='1',CFBundlePackageType='APPL',CFBundleExecutable='Axiom',CFBundleIconFile='Axiom.icns',LSMinimumSystemVersion='12.0')))
+    (app/'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleName='Axiom',CFBundleDisplayName='Axiom',CFBundleIdentifier='it.wuxuan.axiom',CFBundleShortVersionString='1.1.0',CFBundleVersion='2',CFBundlePackageType='APPL',CFBundleExecutable='Axiom',CFBundleIconFile='Axiom.icns',LSMinimumSystemVersion='12.0')))
     png=Path('ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png').read_bytes()
     (app/'Resources/Axiom.icns').write_bytes(struct.pack('>4sI4sI',b'icns',len(png)+16,b'ic10',len(png)+8)+png)
     fat=bytearray(struct.pack('>II',0xcafebabe,2)+bytes(40))

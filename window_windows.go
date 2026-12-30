@@ -10,6 +10,7 @@ func window() {
 	if w == nil {
 		exec.Command("rundll32", "url.dll,FileProtocolHandler", url).Start()
 		fallback()
+		return
 	}
 	defer w.Destroy()
 	w.Navigate(url)

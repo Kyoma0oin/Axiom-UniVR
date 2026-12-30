@@ -1,3 +1,13 @@
+# Collaudo della 1.1.0-beta.1
+
+- Con `npm test` su Node 24, 80.000 generazioni ripetibili su 80 modelli e 38.842 tracce distinte nel campione. Verifiche strutturali e controlli matematici su un sottoinsieme. Tutte le 180 schede passano il controllo KaTeX. La revisione didattica manuale di ogni variante resta da fare.
+- I test del Pomodoro coprono la conversione dalla 1.0, la pausa con frazioni di secondo, otto cicli personalizzati, le scadenze arretrate e l’assenza di doppio conteggio.
+- Con Chromium headless, `python tests/interface.py` dopo `npm run build`. Richiede Playwright per Python con Chromium installato o un eseguibile indicato da `CHROMIUM`. Provate chiusura con X, Esc, clic esterno e funzione Indietro, aggiornamento dati simulati della 1.0, tema a esercizio aperto, backup, filtri, preferiti, ripresa esame e consegna automatica. A 320, 390, 768 e 1280 px sono state aperte tutte le lezioni, le schede e le pagine principali. Nessuno sforamento della larghezza del documento rilevato. Le formule lunghe scorrono nel proprio riquadro.
+- Avvio del server del pacchetto Linux estratto dal DEB. Su Chromium, esecuzione C con quattro casi di prova e Verilog con le otto combinazioni del full adder. Eseguiti Gauss, esercizio, correzione, appello, quaderno, importazione di 32 documenti locali e apertura e chiusura di due PDF.
+- `go test ./...` e test del server con browser esterno controllato. Dopo la chiusura dell’ultima scheda il processo è terminato in circa 2,1–2,3 secondi. Il ricaricamento e la chiusura di una scheda con un’altra aperta hanno mantenuto il servizio. Provato il riavvio sulla stessa porta.
+- Android con codice versione 2, firma APK v2 e v3 verificata e 314 risorse confrontate byte per byte. Controllati il PE Windows x64, entrambe le architetture Mach-O del pacchetto macOS, il DEB e le risorse applicative incorporate. Sincronizzato il progetto iOS con Capacitor.
+- Nessun collaudo su dispositivi fisici o finestre native Windows, macOS, Android e iOS. L’app iOS richiede compilazione e firma in Xcode. Il test Linux ha usato il browser headless.
+
 # Collaudo della versione 1.0
 
 - npm test su Node 24. Eseguite 65.000 generazioni riproducibili, mille seed per scheda, con 31.046 consegne diverse nel campione. Verifiche di struttura, risultato accettato, riproducibilità, coerenza dei dati, rendering di formule e campione di passaggi. Controlli matematici indipendenti su un sottoinsieme dei generatori. Non equivale a revisione didattica manuale di ogni variante.

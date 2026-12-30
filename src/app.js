@@ -1,3 +1,13 @@
+import { extras } from "./formulas.js";
+import {
+  clockState,
+  validDuration,
+  resetClock,
+  settle,
+  remaining,
+  pauseOrStart,
+  phases,
+} from "./pomodoro.js";
 import { courses as C, topics as T, task, correct, calendar } from "./data";
 import katex from "katex";
 import clean from "dompurify";
@@ -193,7 +203,15 @@ const nav = [
   ["report", "Progressi", "Activity"],
   ["settings", "Impostazioni", "Settings"],
 ];
-const topics = (i) => T.filter((t) => t.course == i),
+const topics = (i) =>
+    T.filter((t) => t.course == i).sort(
+      (a, b) =>
+        a.part.localeCompare(b.part) ||
+        Number(a.unit.startsWith("Prove")) -
+          Number(b.unit.startsWith("Prove")) ||
+        T.findIndex((t) => t.course === a.course && t.unit === a.unit) -
+          T.findIndex((t) => t.course === b.course && t.unit === b.unit),
+    ),
   master = (t) => db.stats[t.id]?.streak > 0,
   done = (i) => topics(i).filter(master).length;
 const select = (arr, v, action) =>
@@ -213,12 +231,14 @@ const line = (a, b) =>
   `<div class="line"><i style="width:${(100 * a) / b}%"></i></div>`;
 function go(p, i) {
   if (exam) {
+    document.body.classList.remove("open");
     toast("Consegna o termina la simulazione prima di uscire.");
     return;
   }
   if (i != null) co = i;
   flash = null;
   page = p;
+  timerModal.close();
   dlg.close();
   document.body.classList.remove("open");
   render();
@@ -234,21 +254,21 @@ function render() {
   ed = null;
   stopper?.();
   stopper = null;
-  document.body.classList.toggle("dark", !!db.dark);
+
   const selected =
     { learn: "courses", topic: "courses", train: "practice", tools: "lab" }[
       page
     ] || page;
   $("aside").innerHTML =
-    `<div class="brand"><img src="logo.svg" width="36">Axiom</div><small>STUDIO</small>${map(nav, ([p, t, k], i) => (i === 4 ? "<small>STRUMENTI</small>" : "") + B(I(k) + t, `go('${p}')`, p == selected ? "active" : ""))}<div class="by"><b>AXIOM</b> &nbsp; 1.0<br>Sviluppata da Wu Xuan</div>`;
+    `<div class="brand"><img src="logo.svg" width="36">Axiom</div><small>STUDIO</small>${map(nav, ([p, t, k], i) => (i === 4 ? "<small>STRUMENTI</small>" : "") + B(I(k) + t, `go('${p}')`, p == selected ? "active" : ""))}<div class="by"><b>AXIOM</b> &nbsp; 1.1<br>Sviluppata da Wu Xuan</div>`;
   $("header").innerHTML =
     B(I("Menu"), "document.body.classList.toggle('open')", "mobile", "Menu") +
     `<strong>Informatica <span>/</span> 1° anno</strong><div class="push"></div>` +
     B(I("Search"), "search()", "", "Cerca") +
     B(
       I(db.dark ? "Sun" : "Moon"),
-      "db.dark=!db.dark;save();render()",
-      "",
+      "applyTheme(db.dark?'light':'dark')",
+      "themeToggle",
       "Tema",
     ) +
     B(I("Timer") + '<b class="clock"></b>', "timerBox()", "pomo", "Pomodoro") +
@@ -258,6 +278,16 @@ function render() {
       "avatar",
       "Profilo",
     );
+  $("nav").innerHTML = map([0, 1, 2, 4, 6], (i) => {
+    const [key, label, icon] = nav[i];
+    return B(
+      I(icon, 20) +
+        ["Home", "Materie", "Esercizi", "", "Formule", "", "Appunti"][i],
+      `go('${key}')`,
+      selected === key ? "active" : "",
+      label,
+    );
+  });
   main.className = page;
   main.innerHTML = {
     home,
@@ -275,15 +305,31 @@ function render() {
     docs,
     tools,
   }[page]();
+  applyTheme();
+  if (page === "formula") filterForms(formPage);
+  if (page === "courses" || page === "home")
+    for (const e of $$(".card"))
+      e.style.setProperty(
+        "--subjectTone",
+        e.querySelector(".ic")?.style.getPropertyValue("--c") || "var(--tone)",
+      );
   if (page === "lab") editor();
   if (page === "docs") listFiles();
   if (page === "train") $("#answer").focus({ preventScroll: true });
   if (page === "tools") plot();
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+    main.animate(
+      [
+        { opacity: 0.55, transform: "translateY(6px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 215, easing: "ease-out" },
+    );
   tick();
 }
 function search() {
-  if (exam) return;
-  dlg.innerHTML = `<div class="row"><input id="find" placeholder="Cerca tra gli argomenti" oninput="match(this.value)">${B(I("X"), "dlg.close()", "", "Chiudi")}</div><div id="matches"></div>`;
+  if (exam || $("dialog[open]")) return;
+  dlg.innerHTML = `<div class="row"><input id="find" placeholder="Cerca tra gli argomenti" oninput="match(this.value)">${B(I("X"), "this.closest('dialog').close()", "", "Chiudi")}</div><div id="matches"></div>`;
   dlg.showModal();
   match("");
   $("#find").focus();
@@ -292,7 +338,7 @@ const match = (s) =>
   ($("#matches").innerHTML =
     map(
       T.filter((t) =>
-        [t.title, t.unit, t.theory]
+        [C[t.course][0], t.title, t.unit, t.theory]
           .join(" ")
           .toLowerCase()
           .includes(s.toLowerCase()),
@@ -305,17 +351,66 @@ function cards(indices) {
       n = topics(i).length,
       d = done(i);
     return B(
-      `<div class="row spread">${chip(i)}<span>${c[1]} CFU</span></div><h3>${c[0]}</h3><div class="row spread sub">${d} di ${n} argomenti <b>${Math.round((100 * d) / n)}%</b></div>${line(d, n)}`,
+      `<div class="row spread">${chip(i)}<span>${c[1]} CFU ${I("ChevronRight", 14)}</span></div><h3>${c[0]}</h3><div class="row spread sub">${d} di ${n} argomenti <b>${Math.round((100 * d) / n)}%</b></div>${line(d, n)}`,
       `go('topic',${i})`,
-      "card",
+      "card subject-" + i,
     );
   })}</div>`;
 }
+let semester = 0;
+const semesters = [
+  "Annuali",
+  "Primo semestre",
+  "Secondo semestre",
+  "Lingue · CLA",
+];
+const termIndex = ["I + II", "I", "II", "CLA"];
+const termName = (v) => semesters[termIndex.indexOf(v)];
 function subjects() {
-  return (
-    head("Materie", "Informatica · UniVR · 2026/27 · Matricole pari · 60 CFU") +
-    cards(C.map((_, i) => i))
+  const groups = termIndex.map((v, k) =>
+    C.map((_, i) => i).filter(
+      (i) =>
+        C[i][2] === v &&
+        (semester === 0 || semester === k || (k === 0 && semester < 3)),
+    ),
   );
+  return (
+    head("Materie", "Informatica · UniVR · 2026/27 · Matricole pari") +
+    `<div class="row spread wrap catalog"><div class="row wrap">${tabs(["Tutte", "1° semestre", "2° semestre", "CLA"], semester, (i) => `chooseTerm(${i})`)}</div><b>7 materie · 60 CFU</b></div>` +
+    map(groups, (g, k) =>
+      g.length
+        ? `<div class="heading2 row spread"><h2>${semesters[k]}</h2><span class="sub">${g.reduce((n, i) => n + C[i][1], 0)} CFU</span></div>${cards(g)}`
+        : "",
+    )
+  );
+}
+function chooseTerm(i) {
+  semester = i;
+  render();
+}
+function chapters(i, practiceOnly = false) {
+  const pool = topics(i);
+  return map([...new Set(pool.map((t) => t.part))], (part) => {
+    const list = pool.filter((t) => t.part === part);
+    const units = [...new Set(list.map((t) => t.unit))];
+    return (
+      `<div class="heading2 row spread"><h2>${termName(part)}</h2><span class="sub">${list.length} argomenti</span></div>` +
+      map(units, (name, n) => {
+        const rows = list.filter((t) => t.unit === name);
+        const current = rows.some((t) => t.id === db.last);
+        return `<details class="chapter" ${current || n === 0 ? "open" : ""}>
+          <summary><span class="chapterIndex">${String(n + 1).padStart(2, "0")}</span><b>${name}</b>
+          <span class="sub">${rows.filter(master).length} / ${rows.length}</span>${I("ChevronRight", 17)}</summary>
+          <div>${map(
+            rows,
+            (
+              t,
+            ) => `<div class="chapterRow">${B(I(master(t) ? "Check" : practiceOnly ? "Play" : "BookOpen", 17) + t.title, (practiceOnly ? "drill" : "learn") + "(" + t.id + ")", "lessonLink")}
+          ${B(I(practiceOnly ? "BookOpen" : "Dumbbell", 17), (practiceOnly ? "learn" : "drill") + "(" + t.id + ")", "iconBtn", (practiceOnly ? "Teoria" : "Allenati") + " · " + t.title)}</div>`,
+          )}</div></details>`;
+      })
+    );
+  });
 }
 const pending = () =>
   T.filter((t) => db.stats[t.id]?.due <= now()).sort(
@@ -338,51 +433,50 @@ function home() {
     ) +
     `<div class="dash"><div><div class="hero"><img src="hero.svg"><div><small>${db.stats[t.id] ? "CONTINUA A STUDIARE" : "LEZIONE CONSIGLIATA"}</small><h2>${t.title}</h2><p>${C[t.course][0]} · ${t.part === "CLA" ? "CLA" : t.part + " semestre"}</p>${B((db.stats[t.id] ? "Riprendi" : "Inizia la lezione") + I("ArrowRight"), `learn(${t.id})`)}</div></div>
  <div class="row spread heading2"><h2>Le tue materie</h2>${B("Vedi tutte " + I("ArrowRight", 16), "go('courses')", "text")}</div>${cards(indices)}</div><div class="stack">${timerCard()}
- ${box(`<h3>Oggi</h3><div class="row metric">${I("Clock3")} Tempo di studio <strong>${db.mins[date()] || 0} min</strong></div><div class="row metric">${I("Check")} Esercizi corretti <strong>${d.filter((h) => h.ok).length} / ${d.length}</strong></div><div class="row metric">${I("RotateCcw")} Da ripassare <strong>${pending().length}</strong></div>`)}
+ ${box(`<h3>Oggi</h3><div class="row metric">${I("Clock3")} Tempo di studio <strong id="todayMinutes">${db.mins[date()] || 0} min</strong></div><div class="row metric">${I("Check")} Esercizi corretti <strong>${d.filter((h) => h.ok).length} / ${d.length}</strong></div><div class="row metric">${I("RotateCcw")} Da ripassare <strong>${pending().length}</strong></div>`)}
  ${B(`<span class="ic">${I("Dumbbell")}</span><div><b>${pending().length ? "Ripasso di oggi" : "Allenamento rapido"}</b><p>${next.title}</p></div>${I("ChevronRight")}`, `drill(${next.id})`, "quick")} </div></div>`
   );
 }
 function topic() {
-  let c = C[co],
-    last = "";
+  const c = C[co],
+    list = topics(co),
+    resume =
+      list.find((t) => t.id === db.last) ||
+      list.find((t) => !master(t)) ||
+      list[0];
   return (
+    B(I("ArrowLeft") + " Materie", "go('courses')", "text") +
     head(
       c[0],
-      c[1] + " CFU · " + c[2] + " · UniVR",
-      B(I("ArrowLeft") + " Materie", "go('courses')"),
+      c[1] + " CFU · " + (c[2] === "I + II" ? "Corso annuale" : termName(c[2])),
     ) +
     box(
-      `<p>${c[3]}</p><a target="_blank" rel="noopener" href="${c[4]}">Scheda UniVR ↗</a>${co === 6 ? english() : ""}`,
+      `<div class="row">${chip(co)}<div class="courseStatus"><div class="row spread"><b>Il tuo percorso</b><span class="sub">${done(co)} / ${list.length}</span></div>${line(done(co), list.length)}</div></div>
+ <div class="row wrap courseControls">${B(I("BookOpen", 17) + (db.last === resume.id && db.history.length ? "Continua" : "Studia"), "learn(" + resume.id + ")", "primary")}${B(I("Dumbbell", 17) + "Allenati", "go('practice')")}${B(I("Sigma", 17) + "Formule", "courseForms(" + co + ")")}${B(I("CalendarDays", 17) + "Simula", "courseExam()")}${co === 4 || co === 1 ? B(I("SquareTerminal", 17) + "Laboratorio", `openLab('${co === 4 ? "C" : "Verilog"}')`) : ""}</div>
+ <details><summary>Informazioni sull’esame</summary><p>${c[3]}</p><a target="_blank" rel="noopener" href="${c[4]}">Scheda UniVR ↗</a></details>${co === 6 ? english() : ""}`,
+      "courseHeader",
     ) +
-    map(topics(co), (t) => {
-      let h =
-        t.unit === last ? "" : `<h3 class="spaced">${t.part} · ${t.unit}</h3>`;
-      last = t.unit;
-      return (
-        h +
-        B(
-          `${I(master(t) ? "Check" : "BookOpen")} ${t.title} <span class="push"></span>${I("ChevronRight")}`,
-          `learn(${t.id})`,
-          "item",
-        )
-      );
-    })
+    chapters(co)
   );
+}
+function courseExam() {
+  review = null;
+  if (C[co][2] === "II" && session === 0) session = 1;
+  go("exam");
 }
 function favorite(t) {
-  return B(
-    I("Star"),
-    `star(${t.id})`,
-    db.stars.includes(t.id) ? "fav" : "",
-    "Preferito",
-  );
+  const active = db.stars.includes(t.id);
+  return `<button data-star="${t.id}" aria-pressed="${active}" class="${active ? "fav" : ""}" onclick="star(${t.id})" aria-label="Preferito · ${esc(t.title)}" title="Preferito">${I("Star", 18)}</button>`;
 }
 function star(i) {
-  db.stars = db.stars.includes(i)
-    ? db.stars.filter((x) => x !== i)
-    : [...db.stars, i];
+  const active = !db.stars.includes(i);
+  db.stars = active ? [...db.stars, i] : db.stars.filter((x) => x !== i);
   save();
-  render();
+  for (const el of $$(`[data-star="${i}"]`)) {
+    el.classList.toggle("fav", active);
+    el.setAttribute("aria-pressed", String(active));
+  }
+  if (page === "formula" && db.only) filterForms(formPage);
 }
 const steps = (x, n = x.steps.length) =>
   map(
@@ -393,11 +487,12 @@ const steps = (x, n = x.steps.length) =>
 function lesson() {
   let t = T[id],
     x = task(id, 77, 2),
-    j = T[id + 1],
+    list = topics(co),
+    j = list[list.findIndex((t) => t.id === id) + 1],
     src =
-      co === 0
+      co === 0 && id <= 64
         ? "Modello didattico · prove di Algebra lineare 2021–24"
-        : co === 1
+        : co === 1 && id <= 64
           ? "Modello didattico · Architettura 2025 e programma attuale"
           : "Modello didattico Axiom";
   return (
@@ -412,28 +507,96 @@ function lesson() {
       `<h3>${["L’idea", "Definizione e metodo", "Da ricordare"][mode]}</h3><p>${[t.easy, t.theory, t.trap][mode]}</p>${formula(t)}${mode !== 2 ? "<p>" + (mode ? t.easy : t.theory) + '</p><div class="hint">' + I("Lightbulb") + t.trap + "</div>" : ""}`,
     ) +
     box(
-      `<small>ESEMPIO SVOLTO</small><h3>${rich(x.q)}</h3>${mode === 2 ? "" : steps(x)}<p><b>Risposta · ${x.ans}</b></p><p class="sub">${src}</p><div class="row wrap">${B("Allenati " + I("ArrowRight"), "drill(window.id)", "primary")}${B(I("NotebookPen") + " Appunti", "newNote(window.id)")}${co === 4 || co === 1 ? B("Apri editor", `openLab('${co === 4 ? "C" : "Verilog"}')`) : ""}${j?.course === co ? B("Avanti", `learn(${id + 1})`) : ""}</div>`,
+      `<small>ESEMPIO SVOLTO</small><h3>${rich(x.q)}</h3>${mode === 2 ? "" : steps(x)}<p><b>Risposta · ${x.ans}</b></p><p class="sub">${src}</p><div class="row wrap">${B("Allenati " + I("ArrowRight"), "drill(window.id)", "primary")}${B(I("NotebookPen") + " Appunti", "newNote(window.id)")}${B("Formulario", `courseForms(${co})`)}${co === 4 || co === 1 ? B("Apri editor", `openLab('${co === 4 ? "C" : "Verilog"}')`) : ""}${j?.course === co ? B("Avanti", `learn(${j.id})`) : ""}</div>`,
     )
   );
 }
+let formCourse = -1,
+  formQuery = "",
+  formPage = 0;
+const pageSize = 12;
+const normSearch = (x) =>
+  x
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+const indexCards = T.flatMap((t) => [
+  t,
+  ...extras.filter((x) => x.lesson === t.id),
+]);
+function courseForms(i) {
+  formCourse = i;
+  formQuery = "";
+  formPage = 0;
+  db.only = false;
+  go("formula");
+}
 function forms() {
-  let arr = T.filter((t) => !db.only || db.stars.includes(t.id));
   return (
     head(
       "Formulario",
-      "Formule, proprietà ed esempi",
+      indexCards.length + " schede · Formule, teoremi e regole",
       B(
         I("Star") + " Preferiti",
-        "db.only=!db.only;save();render()",
+        "db.only=!db.only;save();formFavorites(this)",
         db.only ? "fav" : "",
       ),
     ) +
-    `<input placeholder="Cerca una formula o una materia" oninput="filterForms(this.value)"><div id="forms">${map(arr, (t) => box(`<div class="row spread"><div><small>${C[t.course][0]}</small><h3>${t.title}</h3></div>${favorite(t)}</div>${formula(t)}<p>${t.theory}</p>${B("Lezione", `learn(${t.id})`)} ${B("Allenati", `drill(${t.id})`, "text")}`)) || "<p>Usa la stella in una lezione per salvarla qui.</p>"}</div>`
+    `<div class="formulaFilter row wrap"><input type="search" aria-label="Cerca nel formulario" value="${esc(formQuery)}" placeholder="Cerca un termine, per esempio Taylor" oninput="filterForms()">
+ ${select(["Tutte le materie", ...C.map((c) => c[0])], formCourse + 1, "filterForms()")}</div>
+ <div class="row spread heading2"><b id="found"></b>${B("Azzera filtri", "courseForms(-1)", "text")}</div><div id="forms"></div>`
   );
 }
-function filterForms(s) {
-  for (let el of $$("#forms section"))
-    el.hidden = !el.textContent.toLowerCase().includes(s.toLowerCase());
+function formFavorites(button) {
+  button.classList.toggle("fav", db.only);
+  filterForms();
+}
+function filterForms(n = 0) {
+  formCourse = +$(".formulaFilter select").value - 1;
+  formQuery = $(".formulaFilter input").value;
+  const keys = normSearch(formQuery).split(/\s+/);
+  const items = indexCards.filter((t) => {
+    if (
+      (formCourse !== -1 && t.course !== formCourse) ||
+      (db.only && !db.stars.includes(t.id))
+    )
+      return false;
+    const hay = normSearch(
+      [C[t.course][0], t.unit, t.title, t.formula, t.theory, t.example].join(
+        " ",
+      ),
+    );
+    return keys.every((k) => hay.includes(k));
+  });
+  formPage = Math.min(
+    Math.max(0, n),
+    Math.max(0, Math.ceil(items.length / pageSize) - 1),
+  );
+  const start = formPage * pageSize,
+    end = Math.min(items.length, start + pageSize);
+  $("#found").textContent = items.length
+    ? `${start + 1}–${end} di ${items.length}`
+    : "Nessun risultato";
+  $("#forms").innerHTML = items.length
+    ? `<div class="formulaGrid">${map(items.slice(start, end), (t) => {
+        const linked = t.lesson ?? t.id;
+        return box(
+          `<div class="row spread"><div><small>${C[t.course][0]}</small><h3>${t.title}</h3></div>${favorite(t)}</div>${formula(t)}<p>${esc(t.theory)}</p>
+     ${t.example ? `<div class="example"><b>Esempio</b> ${esc(t.example)}</div>` : `<details><summary>Errore da evitare</summary>${esc(t.trap)}</details>`}
+     <div class="row wrap">${B("Lezione", "learn(" + linked + ")")}${B("Allenati " + I("ArrowRight", 15), "drill(" + linked + ")", "text")}</div>`,
+          "reference",
+        );
+      })}</div><div class="row center spaced">${start ? B(I("ArrowLeft") + " Indietro", `turnPage(${formPage - 1})`) : ""}${end < items.length ? B("Altre schede " + I("ArrowRight"), `turnPage(${formPage + 1})`, "primary") : ""}</div>`
+    : box(
+        db.only
+          ? "Salva una scheda con la stella oppure disattiva Preferiti."
+          : "Prova un’altra parola o azzera i filtri.",
+      );
+}
+function turnPage(n) {
+  filterForms(n);
+  window.scrollTo(0, 0);
 }
 const levels = [
   "Principiante",
@@ -454,13 +617,7 @@ function practice() {
     box(
       `<div class="row wrap">${courses()}${select(levels, level - 1, "level=+this.value+1")}${B("Casuale", "drill(randomTopic())", "primary") + B("Flashcard", "nextCard()")}</div>`,
     ) +
-    map(topics(co), (t) =>
-      B(
-        I("Play") + t.title + '<span class="push"></span>' + I("ChevronRight"),
-        `drill(${t.id})`,
-        "item",
-      ),
-    )
+    chapters(co, true)
   );
 }
 const rand = () => Math.floor(Math.random() * 1e8),
@@ -506,6 +663,7 @@ function answer() {
   let a = $("#answer").value,
     x = task(id, seed, level),
     ok = correct(a, x.ans);
+  if (!a.trim()) return toast("Scrivi una risposta prima di verificare.");
   if (!tried) log(x, ok, a, help, Math.round((now() - start) / 1000));
   $("#feedback").innerHTML =
     `<p class="${ok ? "good" : "bad"}">${ok ? "Corretto! " + (tried ? "Ora prova una variante senza aiuti." : "Ottimo lavoro.") : "Riprova. " + T[id].trap}</p>${tried ? "" : '<p class="sub">Il primo tentativo è salvato nei progressi.</p>'}`;
@@ -546,7 +704,7 @@ function exams() {
         '<h2 id="left"></h2>',
       ) +
       box(
-        `<div class="row wrap">${map(exam.tasks, (_, i) => B(i + 1, `exam.i=${i};render()`, i === exam.i ? "primary" : exam.a[i] ? "fav" : ""))}</div><h2 class="question">${rich(x.q)}</h2><input placeholder="Risposta" value="${esc(exam.a[exam.i])}" oninput="exam.a[exam.i]=this.value"><div class="row spread spaced">${B("Termina", "finish(false)")}${exam.i + 1 < exam.tasks.length ? B("Avanti", "exam.i++;render()", "primary") : B("Consegna", "finish(false)", "primary")}</div>`,
+        `<div class="row wrap">${map(exam.tasks, (_, i) => B(i + 1, `exam.i=${i};saveExam();render()`, i === exam.i ? "primary" : exam.a[i] ? "fav" : ""))}</div><h2 class="question">${rich(x.q)}</h2><input placeholder="Risposta" value="${esc(exam.a[exam.i])}" oninput="exam.a[exam.i]=this.value;saveExam()"><div class="row spread spaced">${B("Termina", "finish(false)")}${exam.i + 1 < exam.tasks.length ? B("Avanti", "exam.i++;saveExam();render()", "primary") : B("Consegna", "finish(false)", "primary")}</div>`,
       )
     );
   }
@@ -625,8 +783,42 @@ function begin() {
     tasks.push(x);
   }
   exam = { co, tasks, i: 0, a: [], end: now() + 60000 * m };
+  saveExam();
   render();
   scrollTo(0, 0);
+}
+function saveExam() {
+  if (!exam) return;
+  try {
+    localStorage.axiomExam = JSON.stringify({
+      ...exam,
+      tasks: exam.tasks.map(({ id, seed, level }) => ({ id, seed, level })),
+    });
+  } catch {
+    toast(
+      "Spazio esaurito. Simulazione disponibile solo nella finestra attuale.",
+    );
+  }
+}
+function resumeExam() {
+  if (!localStorage.axiomExam) return;
+  try {
+    const x = JSON.parse(localStorage.axiomExam);
+    if (
+      !C[x.co] ||
+      !Number.isFinite(x.end) ||
+      !x.tasks.length ||
+      !x.tasks[x.i] ||
+      !Array.isArray(x.a)
+    )
+      throw Error();
+    x.tasks = x.tasks.map((t) => task(t.id, t.seed, t.level));
+    exam = x;
+    co = x.co;
+    page = "exam";
+  } catch {
+    localStorage.removeItem("axiomExam");
+  }
 }
 function finish(auto) {
   if (!auto && !confirm("Consegni le risposte attuali?")) return;
@@ -645,7 +837,9 @@ function finish(auto) {
   db.examlog.unshift(review);
   db.examlog = db.examlog.slice(0, 30);
   exam = null;
+  localStorage.removeItem("axiomExam");
   save();
+  timerModal.close();
   dlg.close();
   render();
 }
@@ -675,75 +869,208 @@ function report() {
     )
   );
 }
-const timer = db.timer || { minutes: 25, left: 1500, end: 0 };
-function setTimer(m) {
-  timer.minutes = m;
-  timer.end = 0;
-  timer.left = m * 60;
-  db.timer = timer;
+const timer = (db.timer = clockState(db.timer, now()));
+const timerModal = $("#timerModal");
+const phaseSize = () => timer.durations[timer.phase] * 60000;
+function setTimer(i = timer.phase) {
+  if (updateTimer()) return;
+  if (
+    (timer.end || timer.ms < phaseSize()) &&
+    !confirm("Interrompere il conteggio e ripartire da zero?")
+  )
+    return;
+  if (updateTimer()) return;
+  resetClock(timer, i);
   save();
-  tick();
+  updateTimer();
+  timerMessage();
 }
 function toggle() {
-  if (timer.end) {
-    timer.left = Math.max(1, Math.ceil((timer.end - now()) / 1000));
-    timer.end = 0;
-  } else timer.end = now() + timer.left * 1000;
-  db.timer = timer;
+  const time = now();
+  if (updateTimer(time)) return;
+  pauseOrStart(timer, time);
   save();
-  tick();
+  updateTimer(time);
+  timerMessage();
+}
+function changeDurations(form) {
+  const values = Array.from(
+    form.querySelectorAll("input"),
+    (e) => e.valueAsNumber,
+  );
+  if (!values.every(validDuration))
+    return toast("Usa minuti interi da 1 a 120.");
+  updateTimer();
+  if (timer.end || timer.ms < phaseSize())
+    return toast("Termina o azzera la sessione prima di cambiare durata.");
+  timer.durations = values;
+  resetClock(timer);
+  save();
+  updateTimer();
+  toast("Durate salvate.");
 }
 const fmt = (n) =>
-  String(Math.floor(n / 60)).padStart(2, 0) +
+  String(Math.floor(n / 60)).padStart(2, "0") +
   ":" +
-  String(n % 60).padStart(2, 0);
+  String(n % 60).padStart(2, "0");
 function tick() {
   if (exam) {
     let n = Math.ceil((exam.end - now()) / 1000);
     if (n <= 0) finish(true);
     else if ($("#left")) $("#left").textContent = fmt(n);
   }
-  let n = timer.end ? Math.ceil((timer.end - now()) / 1000) : timer.left;
-  if (n <= 0) {
-    let m = timer.minutes;
-    if (m === 25) {
-      db.mins[date()] = (db.mins[date()] || 0) + m;
-    }
-    toast(
-      m === 25
-        ? "Sessione completata. Fai una pausa!"
-        : "Pausa finita. Si riparte!",
-    );
-    setTimer(m === 25 ? 5 : 25);
-    if (page === "home") render();
-    return;
-  }
-  $$(".clock").forEach((e) => (e.textContent = fmt(n)));
-  $$(".ring").forEach((e) =>
-    e.style.setProperty("--pc", (n * 100) / (timer.minutes * 60) + "%"),
-  );
-  $$(".toggle").forEach((e) => {
-    if (e.dataset.timer !== String(timer.end)) {
-      e.dataset.timer = timer.end;
-      e.innerHTML = timer.end
-        ? I("Pause", 16) + " Pausa"
-        : I("Play", 16) + (n < timer.minutes * 60 ? " Riprendi" : " Avvia");
-    }
-  });
-  $$(".duration").forEach((e) =>
-    e.classList.toggle("sel", parseInt(e.textContent) === timer.minutes),
-  );
+  updateTimer();
 }
-function timerCard() {
+function timerMessage() {
+  const target = timerModal.querySelector("[role=status]");
+  if (target)
+    target.textContent = timer.end
+      ? "Chiudi per tornare allo studio. Il timer continua finché non lo metti in pausa."
+      : timer.ms < phaseSize()
+        ? "Timer in pausa. Puoi chiudere e riprendere più tardi."
+        : "Scegli una fase e premi Avvia. La fase successiva partirà solo quando vorrai.";
+}
+function updateTimer(time = now()) {
+  const complete = settle(timer, time);
+  if (complete) {
+    const day = date(new Date(complete.at));
+    if (complete.study) db.mins[day] = (db.mins[day] || 0) + complete.study;
+    save();
+    const message = complete.study
+      ? "Studio completato. " + phases[timer.phase] + " pronta."
+      : "Pausa finita. Puoi riprendere lo studio.";
+    toast(message);
+    const status = timerModal.querySelector("[role=status]");
+    if (status) status.textContent = message;
+  }
+  let ms = remaining(timer, time),
+    digits = fmt(Math.ceil(ms / 1000)),
+    paused = !timer.end && ms < phaseSize();
+  const write = (q, text) => {
+    for (const e of $$(q)) if (e.textContent !== text) e.textContent = text;
+  };
+  write(".clock", digits);
+  write("#todayMinutes", (db.mins[date()] || 0) + " min");
+  write(".phaseLabel", paused ? "In pausa" : phases[timer.phase]);
+  write(
+    ".roundLabel",
+    timer.phase === 2 && timer.rounds === 0
+      ? "Pausa lunga"
+      : timer.rounds + " di 4 completati",
+  );
+  for (const e of $$(".segments i"))
+    e.classList.toggle("filled", +e.dataset.index < timer.rounds);
+  for (const e of $$(".ring"))
+    e.style.setProperty("--pc", (ms * 100) / phaseSize() + "%");
+  for (const e of $$(".timer, .pomo")) {
+    e.classList.toggle("running", !!timer.end);
+    e.classList.toggle("rest", timer.phase !== 0);
+  }
+  const action = timer.end ? "Pausa" : paused ? "Riprendi" : "Avvia";
+  for (const e of $$(".toggle")) {
+    if (e.dataset.action !== action) {
+      e.dataset.action = action;
+      e.innerHTML = I(timer.end ? "Pause" : "Play", 17) + " " + action;
+    }
+  }
+  for (const e of $$(".duration")) {
+    const sel = +e.dataset.phase === timer.phase;
+    e.classList.toggle("sel", sel);
+    e.setAttribute("aria-pressed", String(sel));
+  }
+  return !!complete;
+}
+function timerCard(modal = false) {
   return box(
-    `<div class="row spread"><h3>Pomodoro</h3>${I("Timer", 21)}</div><div class="tabs">${map([25, 5, 15], (m) => B(m + " min", `setTimer(${m})`, "duration"))}</div><div class="ring"><strong class="clock"></strong></div><div class="row center">${B("Avvia", "toggle()", "primary toggle")}${B(I("RotateCcw", 17), "setTimer(timer.minutes)", "", "Azzera")}</div>`,
+    `<div class="row spread"><h3>Pomodoro</h3>${modal ? B(I("X"), "this.closest('dialog').close()", "dismiss", "Chiudi Pomodoro") : B(I("Timer", 21), "timerBox()", "expandTimer", "Apri Pomodoro")}</div>
+    <div class="tabs">${map(phases, (s, i) => `<button class="duration" data-phase="${i}" onclick="if(this.getAttribute('aria-pressed')!=='true')setTimer(${i})">${["Studio", "Breve", "Lunga"][i]}<span>${timer.durations[i]} min</span></button>`)}</div>
+    <div class="ring"><div><strong class="clock" role="timer"></strong><small class="phaseLabel"></small></div></div>
+    <div class="row center cycles"><span class="segments">${map([0, 1, 2, 3], (i) => `<i data-index="${i}"></i>`)}</span><span class="roundLabel"></span></div>
+    <div class="row center">${B("Avvia", "toggle()", "primary toggle")}${B(I("RotateCcw", 17) + (modal ? " Azzera" : ""), "setTimer()", "", "Azzera")}</div>
+    ${modal ? `<p role="status">Chiudi per tornare allo studio. Il timer continua finché non lo metti in pausa.</p>` : ""}`,
     "timer",
   );
 }
 function timerBox() {
-  dlg.innerHTML = B(I("X"), "dlg.close()", "close", "Chiudi") + timerCard();
-  dlg.showModal();
-  tick();
+  if (timerModal.open || dlg.open) return;
+  timerModal.innerHTML = timerCard(true);
+  timerModal.showModal();
+  timerMessage();
+  updateTimer();
+}
+for (const modal of [timerModal, dlg]) {
+  modal.addEventListener("click", (event) => {
+    if (event.target !== modal) return;
+    const r = modal.getBoundingClientRect();
+    if (
+      event.clientX < r.left ||
+      event.clientX > r.right ||
+      event.clientY < r.top ||
+      event.clientY > r.bottom
+    )
+      modal.close();
+  });
+}
+timerModal.onclose = () => {
+  if (!timerModal.open) timerModal.replaceChildren();
+};
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) tick();
+});
+window.addEventListener("pageshow", () => tick());
+function back() {
+  const modal = $("dialog[open]");
+  if (modal) modal.close();
+  else if (document.body.classList.contains("open"))
+    document.body.classList.remove("open");
+  else if (exam) finish(false);
+  else if (page === "home") return "exit";
+  else if (page === "exam" && review) {
+    review = null;
+    render();
+  } else
+    go(
+      { learn: "topic", topic: "courses", train: "practice", tools: "lab" }[
+        page
+      ] || "home",
+    );
+  return "handled";
+}
+const preferredDark = matchMedia("(prefers-color-scheme: dark)");
+db.theme = ["system", "dark", "light"].includes(db.theme)
+  ? db.theme
+  : typeof db.dark === "boolean"
+    ? db.dark
+      ? "dark"
+      : "light"
+    : "system";
+function applyTheme(value) {
+  if (value) db.theme = value;
+  db.dark =
+    db.theme === "dark" || (db.theme === "system" && preferredDark.matches);
+  document.body.classList.toggle("dark", db.dark);
+  const e = $(".themeToggle");
+  if (e) {
+    e.innerHTML = I(db.dark ? "Sun" : "Moon");
+    e.title = db.dark ? "Passa al tema chiaro" : "Passa al tema scuro";
+    e.setAttribute("aria-label", e.title);
+  }
+  for (const btn of $$(".appearance button")) {
+    const sel = btn.dataset.theme === db.theme;
+    btn.classList.toggle("sel", sel);
+    btn.setAttribute("aria-pressed", String(sel));
+  }
+  if (value) save();
+}
+preferredDark.addEventListener("change", () => applyTheme());
+function appearance() {
+  return (
+    box(
+      `<h3>Aspetto</h3><p>Usa i colori del dispositivo o scegli il tema di Axiom.</p><div class="appearance tabs">${map(["system", "light", "dark"], (v, i) => `<button data-theme="${v}" onclick="applyTheme('${v}')">${I(["Settings", "Sun", "Moon"][i], 17)}${["Sistema", "Chiaro", "Scuro"][i]}</button>`)}</div>`,
+    ) +
+    box(`<h3>Pomodoro</h3><p>Durate in minuti, da 1 a 120. Dopo quattro sessioni di studio viene proposta la pausa lunga. I minuti di studio vengono registrati al completamento.</p>
+    <form class="row wrap" onsubmit="event.preventDefault();changeDurations(this)">${map(phases, (s, i) => `<label>${s}<br><input type="number" min="1" max="120" required value="${timer.durations[i]}"></label>`)}<button class="primary">Salva durate</button></form>`)
+  );
 }
 const samples = {
   C: [
@@ -1126,11 +1453,12 @@ function download(x, name) {
 function settings() {
   return (
     head("Impostazioni") +
+    appearance() +
     box(
       `<label>Nome<input maxlength="36" value="${esc(db.name)}" onchange="db.name=this.value||'Xuan';save();render()"></label><h3 class="spaced">Backup locale</h3><p>Esporta appunti, progressi, simulazioni, appelli e sorgenti. Libri e prove importati rimangono separati.</p>${B("Esporta JSON", `download(JSON.stringify(db),'Axiom.json')`, "primary")}<label class="file">Ripristina<input type="file" accept=".json" onchange="restore(this.files[0])"></label>`,
     ) +
     box(
-      `<h3>Axiom 1.0 · Wu Xuan</h3><p>App indipendente per Informatica, Università di Verona, Borgo Roma. Anno accademico 2026/27. Gli esercizi di Axiom sono originali e i punteggi sono indicativi. Argomenti e divisione in parti sono percorsi di studio, non un elenco di convocazioni ufficiali.</p><a href="${calendar}" target="_blank" rel="noopener">UniVR ↗</a> · <a href="./licenses.txt" target="_blank">Licenze</a>`,
+      `<h3>Axiom 1.1 · Wu Xuan</h3><p>App indipendente per Informatica, Università di Verona, Borgo Roma. Anno accademico 2026/27. Gli esercizi di Axiom sono originali e i punteggi sono indicativi. Argomenti e divisione in parti sono percorsi di studio, non un elenco di convocazioni ufficiali.</p><a href="${calendar}" target="_blank" rel="noopener">UniVR ↗</a> · <a href="./licenses.txt" target="_blank">Licenze</a>`,
     )
   );
 }
@@ -1196,7 +1524,7 @@ async function restore(f) {
           tasks: e.tasks.map(record),
           score: Number(e.score),
         })),
-      stars: stars.filter(valid),
+      stars: stars.filter((i) => valid(i) || extras.some((t) => t.id === i)),
       mins: Object.fromEntries(
         Object.entries(mins).map(([k, v]) => [k, Number(v)]),
       ),
@@ -1206,6 +1534,8 @@ async function restore(f) {
       Verilog,
       stdin,
       dark,
+      theme: x.theme,
+      timer: clockState(x.timer, now()),
     };
     localStorage.axiom = JSON.stringify(data);
     location.reload();
@@ -1301,7 +1631,7 @@ async function openFile(i, n = 1) {
     activeFile = keys[i];
     let b = await disk("get", activeFile);
     dlg.className = "viewer";
-    dlg.innerHTML = `<div class="row spread wrap"><div id="controls"></div>${B(I("X"), "dlg.close()", "", "Chiudi")}</div><p>${esc(activeFile)}</p><div id="page"></div>`;
+    dlg.innerHTML = `<div class="row spread wrap"><div id="controls"></div>${B(I("X"), "this.closest('dialog').close()", "", "Chiudi")}</div><p>${esc(activeFile)}</p><div id="page"></div>`;
     dlg.showModal();
     if (!/\.pdf$/i.test(activeFile)) {
       let el = new Image();
@@ -1341,6 +1671,7 @@ async function showPage(n) {
   await p.render({ canvasContext: el.getContext("2d"), viewport: v }).promise;
 }
 dlg.onclose = () => {
+  if (dlg.open) return;
   dlg.className = "";
   reader?.loadingTask?.destroy();
   reader = null;
@@ -1365,15 +1696,24 @@ Object.assign(window, {
   hint,
   theory,
   filterForms,
+  formFavorites,
+  turnPage,
+  chooseTerm,
+  courseExam,
+  courseForms,
   randomTopic,
   addEvent,
   begin,
   finish,
+  saveExam,
   search,
   match,
   toggle,
   setTimer,
   timerBox,
+  applyTheme,
+  changeDurations,
+  back,
   openLab,
   sourceOut,
   run,
@@ -1559,6 +1899,22 @@ function speak() {
   speechSynthesis.speak(u);
 }
 Object.assign(window, { nextCard, rate, testCode, chooseTest, speak });
+resumeExam();
 render();
-setInterval(tick, 500);
-if(location.host==="127.0.0.1:42681") setInterval(()=>fetch("logo.svg",{cache:"no-store"}).catch(()=>{}),30000)
+setInterval(() => {
+  if (!document.hidden && (exam || timer.end)) tick();
+}, 250);
+setInterval(() => {
+  if (!document.hidden && !exam && !timer.end) updateTimer();
+}, 30000);
+if (location.host === "127.0.0.1:42681") {
+  const key = Date.now().toString(36) + Math.random().toString(36).slice(2);
+  const path = "./presence?id=" + key;
+  const ping = () =>
+    fetch(path, { method: "POST", cache: "no-store" }).catch(() => {});
+  window.addEventListener("pageshow", ping);
+  setInterval(ping, 30000);
+  window.addEventListener("pagehide", () =>
+    navigator.sendBeacon(path + "&event=close", ""),
+  );
+}

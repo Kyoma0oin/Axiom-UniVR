@@ -87,3 +87,66 @@ console.log(
   distinct,
   "tracce distinte nel campione",
 );
+import { extras } from "./src/formulas.js";
+import {
+  clockState,
+  settle,
+  remaining,
+  pauseOrStart,
+  resetClock,
+  validDuration,
+} from "./src/pomodoro.js";
+assert.equal(extras.length, 100);
+assert.equal(new Set([...topics, ...extras].map((t) => t.id)).size, 180);
+for (const t of extras) {
+  assert(
+    t.example && t.theory && t.title && topics[t.lesson].course === t.course,
+  );
+  katex.renderToString(t.formula, { strict: false });
+}
+for (const [i] of courses.entries()) assert(extras.some((t) => t.course === i));
+const time = 1800000000000;
+let state = clockState({ left: 19, minutes: 25, end: 0 }, time);
+assert.equal(state.ms, 19000);
+pauseOrStart(state, time);
+assert.equal(remaining(state, time + 321), 18679);
+pauseOrStart(state, time + 321);
+assert.equal(remaining(state, time + 100000), 18679);
+state = clockState(JSON.parse(JSON.stringify(state)), time + 100000);
+pauseOrStart(state, time + 100000);
+const until = state.end;
+assert.equal(settle(state, until - 1), null);
+assert.deepEqual(settle(state, until + 86400000), { at: until, study: 25 });
+assert.equal(settle(state, until + 86400001), null);
+assert.equal(state.phase, 1);
+assert.equal(state.end, 0);
+assert.equal(state.ms, 300000);
+state = clockState({ durations: [40, 8, 22] }, time);
+let cursor = time;
+for (let turn = 1; turn <= 8; turn++) {
+  pauseOrStart(state, cursor);
+  cursor += 40 * 60000;
+  assert.equal(settle(state, cursor).study, 40);
+  assert.equal(state.phase, turn % 4 ? 1 : 2);
+  pauseOrStart(state, cursor);
+  cursor += (turn % 4 ? 8 : 22) * 60000;
+  assert.equal(settle(state, cursor).study, 0);
+  assert.equal(state.phase, 0);
+}
+pauseOrStart(state, cursor);
+resetClock(state);
+assert.equal(state.end, 0);
+assert.equal(settle(state, cursor + 1e7), null);
+assert.equal(clockState({ minutes: 15, left: 900 }, time).phase, 2);
+assert.deepEqual(
+  clockState({ durations: [0, 121, 3.2] }, time).durations,
+  [25, 5, 15],
+);
+assert(
+  !validDuration(-1) &&
+    !validDuration(0) &&
+    validDuration(1) &&
+    validDuration(120) &&
+    !validDuration(121),
+);
+console.log("100 schede aggiuntive, formule e Pomodoro OK");

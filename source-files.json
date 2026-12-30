@@ -37,6 +37,8 @@
   "ios/App/CapApp-SPM/Package.swift",
   "ios/App/CapApp-SPM/README.md",
   "ios/App/CapApp-SPM/Sources/CapApp-SPM/CapApp-SPM.swift",
+  "lifecycle.go",
+  "lifecycle_test.go",
   "main.go",
   "package-lock.json",
   "package.json",
@@ -48,7 +50,10 @@
   "src/app.js",
   "src/cc.js",
   "src/data.js",
+  "src/formulas.js",
+  "src/pomodoro.js",
   "test.js",
+  "tests/interface.py",
   "window_unix.go",
   "window_windows.go"
 ]

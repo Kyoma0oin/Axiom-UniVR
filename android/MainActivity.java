@@ -50,7 +50,20 @@ public class MainActivity extends Activity {
   });
   w.loadUrl("https://"+HOST+"/index.html");
  }
- public void onBackPressed(){w.evaluateJavascript("if(document.querySelector('dialog').open)document.querySelector('dialog').close();else if(document.body.classList.contains('open'))document.body.classList.remove('open');else if(!document.querySelector('main.home'))go('home');else 'exit'",x->{if("\"exit\"".equals(x))moveTaskToBack(true);});}
+ @Override public void onBackPressed(){
+  if(w==null||isFinishing())return;
+  w.evaluateJavascript("typeof window.back==='function'?window.back():'exit'",x->{
+   if("\"exit\"".equals(x)&&!isFinishing())finishAndRemoveTask();
+  });
+ }
+ @Override protected void onDestroy(){
+  if(cb!=null){cb.onReceiveValue(null);cb=null;}
+  if(w!=null){
+   if(w.getParent() instanceof android.view.ViewGroup)((android.view.ViewGroup)w.getParent()).removeView(w);
+   w.removeJavascriptInterface("AxiomLocal");w.stopLoading();w.destroy();w=null;
+  }
+  super.onDestroy();
+ }
  protected void onActivityResult(int request,int result,Intent i){
   super.onActivityResult(request,result,i);
   if(request==1&&cb!=null){Uri[] a=null;

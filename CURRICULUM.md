@@ -13,98 +13,113 @@ Le verifiche 2021–24 hanno orientato i generatori di Algebra lineare, tra cui 
 
 Giulio Fellin · modulo mutuato da Bioinformatica. Scritto con esercizi, possibile verifica integrativa. Calcolatrice di base.
 
-- Matrici e sistemi / Eliminazione di Gauss
-- Matrici e sistemi / Rango e parametro
-- Matrici e sistemi / Rouché–Capelli
-- Matrici e sistemi / Laplace e determinante
-- Matrici e sistemi / Inversa e Gauss–Jordan
-- Spazi e applicazioni / Nucleo e immagine
-- Spazi e applicazioni / Basi e coordinate
-- Spazi e applicazioni / Matrice di un’applicazione
-- Spazi e applicazioni / Prodotti interni e Gram–Schmidt
-- Teoria spettrale / Autovalori e autovettori
-- Teoria spettrale / Diagonalizzazione
-- Prove guidate · modello 29 febbraio 2024 / Spettro di una matrice 3×3
-- Prove guidate · modello 29 febbraio 2024 / Sistema parametrico 3×3
+- I · Matrici e sistemi / Eliminazione di Gauss
+- I · Matrici e sistemi / Rango e parametro
+- I · Matrici e sistemi / Rouché–Capelli
+- I · Matrici e sistemi / Laplace e determinante
+- I · Matrici e sistemi / Inversa e Gauss–Jordan
+- I · Spazi e applicazioni / Nucleo e immagine
+- I · Spazi e applicazioni / Basi e coordinate
+- I · Spazi e applicazioni / Matrice di un’applicazione
+- I · Spazi e applicazioni / Prodotti interni e Gram–Schmidt
+- I · Teoria spettrale / Autovalori e autovettori
+- I · Teoria spettrale / Diagonalizzazione
+- I · Operazioni e geometria / Prodotto di matrici
+- I · Operazioni e geometria / Distanza tra due punti
+- I · Prove guidate · modello 29 febbraio 2024 / Spettro di una matrice 3×3
+- I · Prove guidate · modello 29 febbraio 2024 / Sistema parametrico 3×3
 
 ## [Architettura e sistemi operativi](https://www.corsi.univr.it/?aa=2026%2F2027&codiceCs=S24R&codins=4S012335&crediti=12.0&ent=cs&id=1348&lang=it&menu=studiare&tab=insegnamenti) · 12 CFU · I + II
 
 Luca Geretti e Tiziano Villa · quattro prove scritte indipendenti di 120 minuti. I parte teoria e SystemVerilog, II parte architettura, SO e laboratorio LC-3. Organizzazione e controllo vengono valutati nella seconda parte.
 
-- Logica combinatoria / Algebra booleana e NAND
-- Logica combinatoria / Mappe di Karnaugh
-- Logica combinatoria / Multiplexer in cascata
-- Logica combinatoria / Full adder e riporti
-- Logica combinatoria / Complemento a due
-- Logica combinatoria / Virgola mobile IEEE 754
-- Sequenziale e laboratorio / Memorie e stati
-- Sequenziale e laboratorio / FSM di Mealy e Moore
-- Sequenziale e laboratorio / Datapath e FSMD
-- Sequenziale e laboratorio / SystemVerilog e testbench
-- Calcolatori e sistemi operativi / LC-3, controllo e indirizzi
-- Calcolatori e sistemi operativi / Segmentazione
-- Calcolatori e sistemi operativi / Memoria cache
-- Calcolatori e sistemi operativi / Processi, fili e segnali POSIX
-- Calcolatori e sistemi operativi / Scheduling e attese
-- Prove guidate · modello 23 giugno 2025 / Traccia completa di Mealy
-- Prove guidate · modello 30 giugno 2025 / LC-3, immediati e flag NZP
+- I · Logica combinatoria / Algebra booleana e NAND
+- I · Logica combinatoria / Mappe di Karnaugh
+- I · Logica combinatoria / Multiplexer in cascata
+- I · Logica combinatoria / Full adder e riporti
+- I · Logica combinatoria / Complemento a due
+- I · Logica combinatoria / Virgola mobile IEEE 754
+- I · Sequenziale e laboratorio / Memorie e stati
+- I · Sequenziale e laboratorio / FSM di Mealy e Moore
+- I · Sequenziale e laboratorio / Datapath e FSMD
+- I · Sequenziale e laboratorio / SystemVerilog e testbench
+- I · Prove guidate · modello 23 giugno 2025 / Traccia completa di Mealy
+- II · Calcolatori e sistemi operativi / LC-3, controllo e indirizzi
+- II · Calcolatori e sistemi operativi / Segmentazione
+- II · Calcolatori e sistemi operativi / Memoria cache
+- II · Calcolatori e sistemi operativi / Processi, fili e segnali POSIX
+- II · Calcolatori e sistemi operativi / Scheduling e attese
+- II · Prestazioni e memoria / Tempo CPU e CPI medio
+- II · Prestazioni e memoria / Pagine virtuali e offset
+- II · Prove guidate · modello 30 giugno 2025 / LC-3, immediati e flag NZP
 
 ## [Analisi matematica](https://www.corsi.univr.it/?aa=2026%2F2027&codiceCs=S24R&codins=10041&crediti=12.0&discr=Matricole+pari&ent=cs&id=1348&lang=it&menu=studiare&tab=insegnamenti) · 12 CFU · I + II
 
 Coordinamento di Giacomo Canevari · Analisi I con Enrico Gregorio e Analisi II. Teoria ed esercizi allo scritto. Percorso didattico indicativo, basato sugli obiettivi ufficiali anche in più variabili.
 
-- Funzioni e limiti / Dominio e logaritmi
-- Funzioni e limiti / Successioni e confronto
-- Funzioni e limiti / Limiti e razionalizzazione
-- Funzioni e limiti / Continuità e zeri
-- Calcolo differenziale / Derivata composta
-- Calcolo differenziale / Taylor e limiti notevoli
-- Calcolo differenziale / Studio di funzione ed estremi
-- Integrali, serie e più variabili / Integrali definiti
-- Integrali, serie e più variabili / Serie geometriche
-- Integrali, serie e più variabili / Gradiente e derivate parziali
-- Integrali, serie e più variabili / Integrali doppi
+- I · Funzioni e limiti / Dominio e logaritmi
+- I · Funzioni e limiti / Successioni e confronto
+- I · Funzioni e limiti / Limiti e razionalizzazione
+- I · Funzioni e limiti / Continuità e zeri
+- I · Calcolo differenziale / Derivata composta
+- I · Calcolo differenziale / Taylor e limiti notevoli
+- I · Calcolo differenziale / Studio di funzione ed estremi
+- I · Calcolo differenziale / Limiti di potenze e forma 1 elevato a infinito
+- I · Calcolo differenziale / Derivazione logaritmica
+- II · Integrali, serie e più variabili / Integrali definiti
+- II · Integrali, serie e più variabili / Serie geometriche
+- II · Integrali, serie e più variabili / Gradiente e derivate parziali
+- II · Integrali, serie e più variabili / Integrali doppi
+- II · Integrali, serie e più variabili / Integrazione per parti
 
 ## [Algebra e matematica di base](https://www.corsi.univr.it/?aa=2026%2F2027&codiceCs=S24R&codins=4S012339&crediti=6.0&discr=Matricole+pari&ent=cs&id=1348&lang=it&menu=studiare&tab=insegnamenti) · 6 CFU · I
 
 Andrea Masini · scritto in trentesimi. Con 18–23 puoi verbalizzare. Sopra 23 puoi accettare 24 oppure affrontare l’orale per la media con lo scritto. L’orale può risultare insufficiente.
 
-- Insiemi e relazioni / Unione e intersezione
-- Insiemi e relazioni / Funzioni totali e parziali
-- Insiemi e relazioni / Equivalenze, partizioni e ordine
-- Numeri e strutture / Ricorsione e induzione
-- Numeri e strutture / Fattorizzazione e MCD
-- Numeri e strutture / Congruenze
-- Numeri e strutture / Cardinalità e Cantor
-- Numeri e strutture / Monoidi, gruppi, anelli e reticoli
+- I · Insiemi e relazioni / Unione e intersezione
+- I · Insiemi e relazioni / Funzioni totali e parziali
+- I · Insiemi e relazioni / Equivalenze, partizioni e ordine
+- I · Insiemi e relazioni / Prodotto cartesiano e relazioni
+- I · Numeri e strutture / Ricorsione e induzione
+- I · Numeri e strutture / Fattorizzazione e MCD
+- I · Numeri e strutture / Congruenze
+- I · Numeri e strutture / Cardinalità e Cantor
+- I · Numeri e strutture / Monoidi, gruppi, anelli e reticoli
+- I · Numeri e strutture / Somma dei quadrati per induzione
 
 ## [Programmazione I](https://www.corsi.univr.it/?aa=2026%2F2027&codiceCs=S24R&codins=4S02723&crediti=12.0&discr=Matricole+pari&ent=cs&id=1348&lang=it&menu=studiare&tab=insegnamenti) · 12 CFU · I + II
 
 Elisa Quintarelli · cinque appelli annuali, senza parziale al termine del primo semestre. Scrittura di codice in laboratorio.
 
-- Fondamenti di C / Tipi, operatori e I/O
-- Fondamenti di C / Condizioni e cicli
-- Fondamenti di C / Array e matrici
-- Fondamenti di C / Funzioni e ricorsione
-- Dati e memoria / Stringhe e caratteri
-- Dati e memoria / Puntatori e allocazione
-- Dati e memoria / Strutture e preprocessore
+- I · Fondamenti di C / Tipi, operatori e I/O
+- I · Fondamenti di C / Condizioni e cicli
+- I · Fondamenti di C / Array e matrici
+- I · Fondamenti di C / Funzioni e ricorsione
+- I · Simulazione di codice C / Cicli annidati triangolari
+- II · Dati e memoria / Stringhe e caratteri
+- II · Dati e memoria / Puntatori e allocazione
+- II · Dati e memoria / Strutture e preprocessore
+- II · Dati e memoria / Puntatori e modifica di un array
 
 ## [Probabilità e statistica](https://www.corsi.univr.it/?aa=2026%2F2027&codiceCs=S24R&codins=4S02843&crediti=6.0&ent=cs&id=1348&lang=it&menu=studiare&tab=insegnamenti) · 6 CFU · II
 
 Secondo semestre. Percorso indicativo sugli obiettivi pubblicati di statistica descrittiva, probabilità e modellazione. Verifica le modalità sulla scheda aggiornata.
 
-- Statistica descrittiva / Media e frequenze
-- Statistica descrittiva / Varianza e deviazione
-- Probabilità / Combinazioni
-- Probabilità / Probabilità condizionata e Bayes
-- Probabilità / Variabili aleatorie e binomiale
+- II · Statistica descrittiva / Media e frequenze
+- II · Statistica descrittiva / Varianza e deviazione
+- II · Statistica descrittiva / Mediana di un campione pari
+- II · Probabilità / Combinazioni
+- II · Probabilità / Probabilità condizionata e Bayes
+- II · Probabilità / Variabili aleatorie e binomiale
+- II · Probabilità / Estrazioni senza reinserimento
 
 ## [Inglese B2](https://cla.univr.it/) · 6 CFU · CLA
 
 Competenza linguistica B2. Le esercitazioni qui proposte sono supplementari. Verifica prove e turni separatamente sul sito del CLA.
 
-- Use of English / Present perfect e durata
-- Use of English / Conditionals e modali
-- Use of English / Passivo e discorso indiretto
-- Use of English / Reading, lessico e connettivi
+- CLA · Use of English / Present perfect e durata
+- CLA · Use of English / Conditionals e modali
+- CLA · Use of English / Passivo e discorso indiretto
+- CLA · Use of English / Reading, lessico e connettivi
+- CLA · Use of English / Gerundio o infinito
+- CLA · Writing e lessico / Connettivi di contrasto
