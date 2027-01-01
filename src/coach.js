@@ -83,6 +83,7 @@ export function exercise(id, seed, level, kind = "base") {
       ...b.steps.map((s) => "B · " + s),
     ],
     related: j,
+    figures: [...a.figures, ...b.figures],
   };
 }
 export function replay(t) {
@@ -97,6 +98,9 @@ export function asParts(x, raw) {
       raw.slice(1).every((v) => !String(v ?? "").trim()) &&
       raw[0]
     ) {
+      // A decimal comma in the first field is one number, not two answers.
+      if (x.parts[0].type === "number" && Number.isFinite(numeric(raw[0])))
+        return x.parts.map((_, i) => String(raw[i] ?? "").trim());
       const split = asParts(x, String(raw[0]));
       if (split.length === count && split.slice(1).some(Boolean)) return split;
     }
@@ -119,7 +123,7 @@ const numeric = (v) => {
     .trim()
     .replace("−", "-")
     .replace(",", ".")
-    .match(/^([+-]?(?:\d+|\d*\.\d+))(?:\s*\/\s*([+-]?\d+))?$/);
+    .match(/^([+-]?(?:\d+|\d*\.\d+)(?:[eE][+-]?\d+)?)(?:\s*\/\s*([+-]?\d+))?$/);
   if (!m) return NaN;
   const result = Number(m[1]) / Number(m[2] ?? 1);
   return Number.isFinite(result) ? result : NaN;

@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 1.3.0-beta.1
+
+- Percorso “Spiegami da zero” per gli 80 argomenti. Esempio preliminare, metodo, passaggi progressivi e controllo finale.
+- Grafici e tabelle costruiti con i dati degli esercizi. Cursore per esplorare le curve e tabelle dei valori.
+- Formulario tabellare per capitolo e calcolatrice scientifica locale con inserimento del risultato.
+- Rivisti i colori, la schermata iniziale e le icone, compresa quella dell’eseguibile Windows.
+- Corretto il riconoscimento di un numero con virgola nel primo campo di una risposta parziale. Android usa lo stesso identificatore e la stessa firma della 1.2.
+
 ## 1.2.0-beta.1
 
 - Nuova sezione Teoria con ricerca, filtri, esempi svolti e domande di ripasso per le sette materie.

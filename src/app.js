@@ -1,3 +1,6 @@
+import { method, route, detail } from "./methods.js";
+import { illustrations } from "./figures.js";
+import { calculate, fmt as calcFmt } from "./calculator.js";
 import { fresh, exercise, replay, assess, asParts } from "./coach.js";
 import { extras } from "./formulas.js";
 import {
@@ -59,6 +62,9 @@ import {
   Download,
   Upload,
   Star,
+  Calculator,
+  Table2,
+  PanelsTopLeft,
   FlaskConical,
 } from "lucide";
 const icons = {
@@ -102,6 +108,9 @@ const icons = {
   Download,
   Upload,
   Star,
+  Calculator,
+  Table2,
+  PanelsTopLeft,
   FlaskConical,
 };
 const $ = (q) => document.querySelector(q),
@@ -202,6 +211,7 @@ const nav = [
   ["practice", "Allenamento", "Dumbbell"],
   ["exam", "Sessioni ed esami", "CalendarDays"],
   ["formula", "Formulario", "Sigma"],
+  ["calc", "Calcolatrice", "Calculator"],
   ["lab", "Laboratorio", "SquareTerminal"],
   ["notes", "Quaderno", "NotebookPen"],
   ["docs", "Materiali", "FolderOpen"],
@@ -235,6 +245,7 @@ const tabs = (l, v, f) =>
 const line = (a, b) =>
   `<div class="line"><i style="width:${(100 * a) / b}%"></i></div>`;
 function go(p, i) {
+  if (p === "calc") return openCalc();
   if (exam) {
     document.body.classList.remove("open");
     toast("Consegna o termina la simulazione prima di uscire.");
@@ -270,11 +281,17 @@ function render() {
       tools: "lab",
     }[page] || page;
   $("aside").innerHTML =
-    `<div class="brand"><img src="logo.svg" width="36">Axiom</div><small>STUDIO</small>${map(nav, ([p, t, k], i) => (i === 5 ? "<small>STRUMENTI</small>" : "") + B(I(k) + t, `go('${p}')`, p == selected ? "active" : ""))}<div class="by"><b>AXIOM</b> &nbsp; 1.2<br>Sviluppata da Wu Xuan</div>`;
+    `<div class="brand"><img src="logo.png" width="36" height="36" alt="">Axiom</div><small>STUDIO</small>${map(nav, ([p, t, k], i) => (i === 5 ? "<small>STRUMENTI</small>" : "") + B(I(k) + t, `go('${p}')`, p == selected ? "active" : ""))}<div class="by"><b>AXIOM</b> &nbsp; 1.3<br>Sviluppata da Wu Xuan</div>`;
   $("header").innerHTML =
     B(I("Menu"), "document.body.classList.toggle('open')", "mobile", "Menu") +
-    `<strong>Informatica <span>/</span> 1° anno</strong><div class="push"></div>` +
+    `<button class="tinyBrand" aria-label="Panoramica" onclick="go('home')"><img src="logo.png" width="27" height="27" alt=""><b>Axiom</b></button><strong>Informatica <span>/</span> 1° anno</strong><div class="push"></div>` +
     B(I("Search"), "search()", "", "Cerca") +
+    B(
+      I("Calculator"),
+      "openCalc()",
+      "openCalculator",
+      "Calcolatrice scientifica",
+    ) +
     B(
       I(db.dark ? "Sun" : "Moon"),
       "applyTheme(db.dark?'light':'dark')",
@@ -339,6 +356,200 @@ function render() {
     );
   tick();
 }
+main.addEventListener("input", ({ target }) => {
+  if (!target.matches(".explore input")) return;
+  const [x, y, t, v] = JSON.parse(target.dataset.points)[+target.value];
+  const dot = target.closest("figure").querySelector(".probe");
+  dot.setAttribute("cx", x);
+  dot.setAttribute("cy", y);
+  dot.setAttribute("opacity", v === "non definita" ? 0 : 1);
+  target.nextElementSibling.textContent = `x ≈ ${t} · y ${v === "non definita" ? "" : "≈ "}${v}`;
+});
+let expression = "",
+  lastValue = 0,
+  angle = "RAD",
+  calcLog = [],
+  lastInput = null;
+document.addEventListener("focusin", (e) => {
+  if (e.target.matches(".partAnswer")) lastInput = e.target;
+});
+function openCalc() {
+  if ($("dialog[open]")) return;
+  document.body.classList.remove("open");
+  const keys = [
+    "sin",
+    "cos",
+    "tan",
+    "ln",
+    "log",
+    "asin",
+    "acos",
+    "atan",
+    "√",
+    "∛",
+    "π",
+    "e",
+    "x²",
+    "xʸ",
+    "n!",
+    "(",
+    ")",
+    "%",
+    "AC",
+    "⌫",
+    "7",
+    "8",
+    "9",
+    "÷",
+    "|x|",
+    "4",
+    "5",
+    "6",
+    "×",
+    "eˣ",
+    "1",
+    "2",
+    "3",
+    "−",
+    "1/x",
+    "0",
+    ",",
+    "Ans",
+    "+",
+    "=",
+  ];
+  const targets = $$(".partAnswer[data-numeric]");
+  const selected = targets.includes(lastInput)
+    ? lastInput
+    : targets.find((el) => !el.value) || targets[0];
+  dlg.className = "calculator";
+  dlg.setAttribute("aria-label", "Calcolatrice scientifica");
+  dlg.innerHTML = `<div class="row spread"><h2>Calcolatrice</h2>${B(I("X"), "this.closest('dialog').close()", "", "Chiudi")}</div>
+ <div class="calcScreen"><div class="row spread"><small>SCIENTIFICA</small><div class="angles">${["RAD", "DEG"].map((a) => `<button aria-pressed="${a === angle}" title="${a === "DEG" ? "Gradi" : "Radianti"}">${a}</button>`).join("")}</div></div>
+ <input id="expression" maxlength="180" inputmode="text" autocomplete="off" spellcheck="false" aria-label="Espressione" placeholder="0" value="${esc(expression)}">
+ <output id="result" aria-live="polite"></output></div>
+ <div class="keys">${map(keys, (k, i) => `<button class="${k === "=" ? "primary" : k === "AC" || k === "⌫" ? "erase" : i < 15 ? "functionKey" : ["+", "−", "×", "÷"].includes(k) ? "operator" : ""}" data-key="${k}">${k}</button>`)}</div>
+ ${targets.length ? `<div class="insert row"><select aria-label="Campo di destinazione">${map(targets, (el, i) => `<option value="${i}" ${el === selected ? "selected" : ""}>${esc(el.parentElement.querySelector("span").textContent)}</option>`)}</select><button class="primary">Inserisci</button></div>` : ""}
+ <details class="calcPast"><summary>Cronologia</summary><div></div></details><p class="calcHelp">RAD usa radianti, DEG usa gradi. log è in base 10, ln in base e. % divide per 100. Ans richiama l’ultimo risultato confermato con =.</p>`;
+  const field = $("#expression"),
+    result = $("#result");
+  let confirmed = false;
+  function history() {
+    const list = $(".calcPast div");
+    list.innerHTML = calcLog.length
+      ? map(
+          calcLog,
+          ([q, v, a]) =>
+            `<button><small>${a}</small><span>${esc(q)}</span><b>${calcFmt(v)}</b></button>`,
+        )
+      : "<p>Premi = per salvare un calcolo in questa sessione.</p>";
+    $$(".calcPast button").forEach(
+      (el, i) =>
+        (el.onclick = () => {
+          field.value = calcFmt(calcLog[i][1]);
+          confirmed = false;
+          preview();
+          $(".calcPast").open = false;
+        }),
+    );
+  }
+  function preview(commit = false) {
+    expression = field.value;
+    result.classList.remove("invalid");
+    if (!expression.trim()) {
+      result.textContent = "0";
+      return;
+    }
+    try {
+      const val = calculate(expression, angle === "DEG", lastValue);
+      result.textContent = calcFmt(val);
+      if (commit) {
+        calcLog.unshift([expression, val, angle]);
+        calcLog.length = Math.min(12, calcLog.length);
+        history();
+        lastValue = val;
+        confirmed = true;
+        expression = calcFmt(val);
+      }
+      return val;
+    } catch (error) {
+      result.textContent = commit ? error.message : "…";
+      result.classList.add("invalid");
+    }
+  }
+  field.oninput = () => {
+    confirmed = false;
+    preview();
+  };
+  field.onkeydown = (e) => {
+    if (e.key === "Enter" || e.key === "=") {
+      e.preventDefault();
+      if (!confirmed) preview(true);
+    }
+  };
+  $$(".angles button").forEach(
+    (btn) =>
+      (btn.onclick = () => {
+        angle = btn.textContent;
+        for (const b of $$(".angles button"))
+          b.setAttribute("aria-pressed", b === btn);
+        confirmed = false;
+        preview();
+      }),
+  );
+  for (const b of $$(".keys button"))
+    b.onclick = () => {
+      const k = b.dataset.key;
+      if (k === "=") {
+        if (!confirmed) preview(true);
+        return;
+      }
+      if (confirmed && !["⌫", "AC"].includes(k)) {
+        field.value = ["+", "−", "×", "÷", "x²", "xʸ", "n!", "%"].includes(k)
+          ? "Ans"
+          : "";
+      }
+      confirmed = false;
+      const s = field.selectionStart,
+        t = field.selectionEnd;
+      if (k === "AC") field.value = "";
+      else if (k === "⌫")
+        field.setRangeText("", s === t ? Math.max(0, s - 1) : s, t, "end");
+      else {
+        const op =
+          {
+            "x²": "^2",
+            xʸ: "^",
+            "n!": "!",
+            eˣ: "exp(",
+            "1/x": "1/(",
+            "|x|": "abs(",
+          }[k] ?? (/^(a?(sin|cos|tan)|ln|log|√|∛)$/.test(k) ? k + "(" : k);
+        const text =
+          op.endsWith("(") && s !== t ? op + field.value.slice(s, t) + ")" : op;
+        if (field.value.length - (t - s) + text.length <= field.maxLength)
+          field.setRangeText(text, s, t, "end");
+      }
+      field.scrollLeft = field.scrollWidth;
+      preview();
+    };
+  if (targets.length)
+    $(".insert button").onclick = () => {
+      const value = confirmed ? lastValue : preview(true);
+      if (value === undefined) return;
+      const dest = targets[+$(".insert select").value];
+      if (!dest?.isConnected) return;
+      dest.value = calcFmt(value);
+      dest.dispatchEvent(new Event("input", { bubbles: true }));
+      dlg.close();
+      dest.focus();
+    };
+  history();
+  preview();
+  dlg.showModal();
+  if (matchMedia("(pointer:fine)").matches) field.focus();
+}
+
 function search() {
   if (exam || $("dialog[open]")) return;
   dlg.innerHTML = `<div class="row"><input id="find" placeholder="Cerca tra gli argomenti" oninput="match(this.value)">${B(I("X"), "this.closest('dialog').close()", "", "Chiudi")}</div><div id="matches"></div>`;
@@ -444,6 +655,10 @@ function home() {
       dat[0].toUpperCase() + dat.slice(1) + " · Università di Verona",
     ) +
     `<div class="dash"><div><div class="hero"><img src="hero.svg"><div><small>${db.stats[t.id] ? "CONTINUA A STUDIARE" : "LEZIONE CONSIGLIATA"}</small><h2>${t.title}</h2><p>${C[t.course][0]} · ${t.part === "CLA" ? "CLA" : t.part + " semestre"}</p>${B((db.stats[t.id] ? "Riprendi" : "Inizia la lezione") + I("ArrowRight"), `learn(${t.id})`)}</div></div>
+ <div class="launch">
+ ${B(I("Table2", 20) + "Tabella formule", "openTable()")}
+ ${B(I("Calculator", 20) + "Calcolatrice", "openCalc()")}
+ </div>
  <div class="row spread heading2"><h2>Le tue materie</h2>${B("Vedi tutte " + I("ArrowRight", 16), "go('courses')", "text")}</div>${cards(indices)}</div><div class="stack">${timerCard()}
  ${box(`<h3>Oggi</h3><div class="row metric">${I("Clock3")} Tempo di studio <strong id="todayMinutes">${db.mins[date()] || 0} min</strong></div><div class="row metric">${I("Check")} Esercizi corretti <strong>${d.filter((h) => h.ok).length} / ${d.length}</strong></div><div class="row metric">${I("RotateCcw")} Da ripassare <strong>${pending().length}</strong></div>`)}
  ${B(`<span class="ic">${I("Dumbbell")}</span><div><b>${pending().length ? "Ripasso di oggi" : "Allenamento rapido"}</b><p>${next.title}</p></div>${I("ChevronRight")}`, `drill(${next.id})`, "quick")} </div></div>`
@@ -490,12 +705,120 @@ function star(i) {
   }
   if (page === "formula" && db.only) filterForms(formPage);
 }
-const steps = (x, n = x.steps.length) =>
-  map(
-    x.steps.slice(0, n),
-    (s, i) =>
-      `<div class="step"><b>${i + 1}</b><div>${rich(s)}<details><summary>Perché?</summary>${esc([T[s.startsWith("B · ") && x.related != null ? x.related : x.id].easy, T[s.startsWith("B · ") && x.related != null ? x.related : x.id].theory, T[s.startsWith("B · ") && x.related != null ? x.related : x.id].trap][Math.min(2, i)])}</details></div></div>`,
+function concept(m, prefix = "", open = false) {
+  return `<div class="concept"><small>${prefix}IL METODO</small><h3>${esc(m.name)}</h3><p>${esc(m.why)}</p>
+ <details ${open ? "open" : ""}><summary>Esempio semplice</summary><p>${esc(m.example)}</p></details></div>`;
+}
+function ruleUse(t) {
+  if (t.example)
+    return `<p>${esc(t.theory)}</p><p><b>Esempio svolto</b> ${esc(t.example)}</p>`;
+  const m = method(t.id);
+  return `<p><b>${esc(m.name)}</b></p><p>${esc(m.why)}</p><p><b>Esempio</b> ${esc(m.example)}</p><p><b>Come controllare</b> ${esc(m.check)}</p>`;
+}
+function planName(group, j) {
+  if (group.advanced && j > 0)
+    return group.parts[j - 1]?.label.replace(/^[AB] · /, "") || "Svolgimento";
+  if (group.advanced) return "Imposta il problema";
+  const plan = {
+    0: [
+      "Scegli il pivot",
+      "Elimina x dalla seconda riga",
+      "Risali alla prima equazione",
+    ],
+    14: [
+      "Parti dalle unità",
+      "Verifica in base dieci",
+      "Separa somma e riporto",
+    ],
+    28: [
+      "Costruisci il coniugato",
+      "Elimina la radice dal numeratore",
+      "Calcola il limite",
+    ],
+    32: [
+      "Trova la pendenza",
+      "Cerca i punti con pendenza zero",
+      "Controlla come cambia il segno",
+    ],
+    53: ["Calcola il centro", "Trova gli scarti", "Fai la media dei quadrati"],
+    76: [
+      "Disponi i valori in ordine",
+      "Individua le posizioni centrali",
+      "Calcola la mediana",
+    ],
+  }[group.id];
+  return (
+    plan?.[j] ||
+    (j === 0
+      ? "Da dove partire"
+      : j === group.entries.length - 1
+        ? "Concludi"
+        : "Svolgimento")
   );
+}
+function breakdown(group, j) {
+  const s = group.entries[j],
+    more = detail(group, j);
+  return `<div class="step"><b>${j + 1}</b><div><strong>${esc(planName(group, j))}</strong><div>${rich(s)}</div>${more ? `<details class="previousStep"><summary>Fammi vedere i conti</summary><p>${esc(more)}</p></details>` : ""}</div></div>`;
+}
+function steps(x, n = x.steps.length) {
+  let remaining = n;
+  return map(route(x), (g) => {
+    if (remaining <= 0) return "";
+    const k = Math.min(remaining, g.entries.length);
+    remaining -= k;
+    return (
+      concept(g.lesson, g.prefix) +
+      map(g.entries.slice(0, k), (_, j) => breakdown(g, j)) +
+      (k === g.entries.length
+        ? `<p class="checkpoint"><b>Come controllare</b> ${esc(g.lesson.check)}</p>`
+        : "")
+    );
+  });
+}
+function guide(index = 0) {
+  const host = $("#walk");
+  if (!host || page !== "train") return;
+  const trigger = $("#guideButton");
+  if (index < 0) {
+    host.replaceChildren();
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.focus({ preventScroll: true });
+    return;
+  }
+  help = true;
+  trigger.setAttribute("aria-expanded", "true");
+  const frames = route(current).flatMap((g) => {
+    const goals = g.parts.map((p) => p.label.replace(/^[AB] · /, ""));
+    const intro = `${concept(g.lesson, g.prefix, true)}
+   ${goals.length > 1 ? `<p class="targets"><b>Cosa devi trovare</b> ${esc(goals.join(" → "))}</p>` : ""}`;
+    return [
+      intro,
+      ...g.entries.map(
+        (s, i) => `<small>${g.prefix}${esc(g.lesson.name)}</small>
+     ${i ? `<details class="previousStep"><summary>Riprendi il passaggio precedente</summary><p>${rich(g.entries[i - 1])}</p></details>` : ""}
+     ${breakdown(g, i)}
+     ${i === g.entries.length - 1 ? `<p class="checkpoint"><b>Come controllare</b> ${esc(g.lesson.check)}</p>` : ""}`,
+      ),
+    ];
+  });
+  const count = frames.length;
+  host.innerHTML = `<div class="guided">
+ <div class="row spread"><b>Guida · ${index + 1} di ${count}</b>${B(I("X", 16), "guide(-1)", "", "Chiudi guida")}</div>
+ ${line(index + 1, count)}
+ ${index ? `<details class="previousStep"><summary>Rileggi la traccia</summary><p class="question">${rich(current.q)}</p></details>` : ""}<div class="walkText">${frames[index]}</div>
+ <div class="row spread wrap">${index ? B(I("ArrowLeft", 16) + " Indietro", `guide(${index - 1})`, "text") : "<span></span>"}
+ ${index === count - 1 ? B("Torna alle risposte", "endGuide()", "primary") : B((index ? "Continua" : "Applica alla traccia") + I("ArrowRight", 15), `guide(${index + 1})`, "primary")}</div></div>`;
+  host.focus({ preventScroll: true });
+  host.scrollIntoView({ block: "nearest" });
+}
+function endGuide() {
+  guide(-1);
+  const el = $$(".partAnswer").find((e) => !e.value) || $("#answer");
+  el.focus({ preventScroll: true });
+  el.scrollIntoView({ block: "center" });
+}
+
 let libraryFilter = -1,
   libraryQuery = "",
   theoryOrigin = false;
@@ -636,11 +959,11 @@ function lesson() {
       (i) => `mode=${i};render()`,
     ) +
     box(
-      `<h3>${["L’idea", "Definizione e metodo", "Da ricordare"][mode]}</h3><p>${[t.easy, t.theory, t.trap][mode]}</p>${formula(t)}${mode !== 2 ? "<p>" + (mode ? t.easy : t.theory) + '</p><div class="hint">' + I("Lightbulb") + t.trap + "</div>" : ""}`,
+      `${mode === 0 ? concept(method(t.id), "", true) : ""}<h3>${["Dall’idea alla formula", "Definizione e metodo", "Da ricordare"][mode]}</h3><p>${[t.easy, t.theory, t.trap][mode]}</p>${formula(t)}${mode !== 2 ? "<p>" + (mode ? t.easy : t.theory) + '</p><div class="hint">' + I("Lightbulb") + t.trap + "</div>" : ""}`,
     ) +
     relatedTheory(t) +
     box(
-      `<small>ESEMPIO SVOLTO</small><h3>${rich(x.q)}</h3>${mode === 2 ? "" : steps(x)}<p><b>Risposta · ${x.parts ? x.parts.map((p) => esc(p.label) + " = " + esc(p.value)).join(" · ") : x.ans}</b></p><p class="sub">${src}</p><div class="row wrap">${B("Allenati " + I("ArrowRight"), "drill(window.id)", "primary")}${B(I("NotebookPen") + " Appunti", "newNote(window.id)")}${B("Formulario", `courseForms(${co})`)}${co === 4 || co === 1 ? B("Apri editor", `openLab('${co === 4 ? "C" : "Verilog"}')`) : ""}${j?.course === co ? B("Avanti", `learn(${j.id})`) : ""}</div>`,
+      `<small>ESEMPIO SVOLTO</small><h3>${rich(x.q)}</h3>${illustrations(x)}${mode === 2 ? "" : steps(x)}<p><b>Risposta · ${x.parts ? x.parts.map((p) => esc(p.label) + " = " + esc(p.value)).join(" · ") : x.ans}</b></p><p class="sub">${src}</p><div class="row wrap">${B("Allenati " + I("ArrowRight"), "drill(window.id)", "primary")}${B(I("NotebookPen") + " Appunti", "newNote(window.id)")}${B("Formulario", `courseForms(${co})`)}${co === 4 || co === 1 ? B("Apri editor", `openLab('${co === 4 ? "C" : "Verilog"}')`) : ""}${j?.course === co ? B("Avanti", `learn(${j.id})`) : ""}</div>`,
     )
   );
 }
@@ -658,13 +981,57 @@ const indexCards = T.flatMap((t) => [
   t,
   ...extras.filter((x) => x.lesson === t.id),
 ]);
+function openTable() {
+  formulaTable = true;
+  formCourse = -1;
+  formQuery = "";
+  formPage = 0;
+  db.only = false;
+  go("formula");
+}
 function courseForms(i) {
+  formulaTable = false;
   formCourse = i;
   formQuery = "";
   formPage = 0;
   db.only = false;
   go("formula");
 }
+let formulaTable = true;
+const cachedMath = new Map();
+function showFormTable(tableMode) {
+  formulaTable = tableMode;
+  for (const btn of $$(".viewSwitch button")) {
+    const active = (btn.dataset.view === "table") === tableMode;
+    btn.setAttribute("aria-pressed", active);
+  }
+  filterForms(formPage);
+}
+function sections(items) {
+  let n = 0;
+  return map(C, ([name], i) => {
+    const rows = items.filter((t) => t.course === i);
+    if (!rows.length) return "";
+    const units = [...new Set(rows.map((t) => t.unit))];
+    const open = n++ === 0 || formQuery || db.only;
+    return `<details class="formulaSection" ${open ? "open" : ""}><summary>${chip(i)}<b>${name}</b><span>${rows.length}</span>${I("ChevronRight", 17)}</summary>
+      <table class="formulaSheet" aria-label="${name}"><thead><tr><th>Argomento</th><th>Formula o regola</th><th>Uso</th></tr></thead>
+      ${map(
+        units,
+        (unit) =>
+          `<tbody><tr class="subHead"><th scope="rowgroup" colspan="3">${esc(unit)}</th></tr>${map(
+            rows.filter((t) => t.unit === unit),
+            (t) => {
+              if (!cachedMath.has(t.id)) cachedMath.set(t.id, formula(t));
+              const linked = t.lesson ?? t.id;
+              return `<tr class="formulaRow"><th scope="row">${favorite(t)}<span>${esc(t.title)}</span></th><td>${cachedMath.get(t.id)}</td><td><details><summary>Metodo ed esempio</summary>${ruleUse(t)}<div class="row wrap">${B("Lezione", "learn(" + linked + ")", "text")}${B("Esercizio", "drill(" + linked + ")", "text")}</div></details></td></tr>`;
+            },
+          )}</tbody>`,
+      )}
+      </table></details>`;
+  });
+}
+
 function forms() {
   return (
     head(
@@ -676,9 +1043,10 @@ function forms() {
         db.only ? "fav" : "",
       ),
     ) +
-    `<div class="formulaFilter row wrap"><input type="search" aria-label="Cerca nel formulario" value="${esc(formQuery)}" placeholder="Cerca un termine, per esempio Taylor" oninput="filterForms()">
+    `<div class="viewSwitch"><button data-view="table" aria-pressed="${formulaTable}" onclick="showFormTable(true)">${I("Table2", 17)} Tabella</button><button data-view="cards" aria-pressed="${!formulaTable}" onclick="showFormTable(false)">${I("PanelsTopLeft", 17)} Schede</button></div>
+    <div class="formulaFilter row wrap"><input type="search" aria-label="Cerca nel formulario" value="${esc(formQuery)}" placeholder="Cerca un termine, per esempio Taylor" oninput="filterForms()">
  ${select(["Tutte le materie", ...C.map((c) => c[0])], formCourse + 1, "filterForms()")}</div>
- <div class="row spread heading2"><b id="found"></b>${B("Azzera filtri", "courseForms(-1)", "text")}</div><div id="forms"></div>`
+ <div class="row spread heading2"><b id="found"></b>${B("Azzera filtri", formulaTable ? "openTable()" : "courseForms(-1)", "text")}</div><div id="forms"></div>`
   );
 }
 function formFavorites(button) {
@@ -702,6 +1070,18 @@ function filterForms(n = 0) {
     );
     return keys.every((k) => hay.includes(k));
   });
+  if (formulaTable && items.length) {
+    $("#found").textContent =
+      items.length +
+      " " +
+      (items.length === 1 ? "voce" : "voci") +
+      " · " +
+      new Set(items.map((t) => t.course)).size +
+      " " +
+      (new Set(items.map((t) => t.course)).size === 1 ? "materia" : "materie");
+    $("#forms").innerHTML = sections(items);
+    return;
+  }
   formPage = Math.min(
     Math.max(0, n),
     Math.max(0, Math.ceil(items.length / pageSize) - 1),
@@ -716,7 +1096,7 @@ function filterForms(n = 0) {
         const linked = t.lesson ?? t.id;
         return box(
           `<div class="row spread"><div><small>${C[t.course][0]}</small><h3>${t.title}</h3></div>${favorite(t)}</div>${formula(t)}<p>${esc(t.theory)}</p>
-     ${t.example ? `<div class="example"><b>Esempio</b> ${esc(t.example)}</div>` : `<details><summary>Errore da evitare</summary>${esc(t.trap)}</details>`}
+     ${t.example ? `<div class="example"><b>Esempio</b> ${esc(t.example)}</div>` : `<details><summary>Metodo ed esempio</summary>${ruleUse(t)}<p>${esc(t.trap)}</p></details>`}
      <div class="row wrap">${B("Lezione", "learn(" + linked + ")")}${B("Allenati " + I("ArrowRight", 15), "drill(" + linked + ")", "text")}</div>`,
           "reference",
         );
@@ -790,7 +1170,7 @@ function fields(x, existing = "", testing = false) {
   return `<div class="answerFields ${x.parts.length === 1 ? "single" : ""}">${map(
     x.parts,
     (p, i) =>
-      `<label><span>${esc(p.label)}</span><input id="${testing ? "examPart" + i : i ? "part" + i : "answer"}" class="partAnswer" value="${esc(values[i])}" autocapitalize="off" spellcheck="false" maxlength="160" autocomplete="off" oninput="${testing ? "exam.a[exam.i]=readParts();saveExam()" : "clearMark()"}" placeholder="${p.type === "number" ? "Numero o frazione" : p.type === "bits" ? p.value.length + " bit" : "Risposta"}"></label>`,
+      `<label><span>${esc(p.label)}</span><input id="${testing ? "examPart" + i : i ? "part" + i : "answer"}" class="partAnswer" ${p.type === "number" ? "data-numeric" : ""} value="${esc(values[i])}" autocapitalize="off" spellcheck="false" maxlength="160" autocomplete="off" oninput="${testing ? "exam.a[exam.i]=readParts();saveExam()" : "clearMark()"}" placeholder="${p.type === "number" ? "Numero o frazione" : p.type === "bits" ? p.value.length + " bit" : "Risposta"}"></label>`,
   )}</div>`;
 }
 function readParts() {
@@ -818,7 +1198,9 @@ function train() {
       B("Cambia argomento", "go('practice')"),
     ) +
     box(`<div class="row wrap spread">${select(levels, level - 1, "drill(window.id,undefined,+this.value+1)")}${B("Nuova variante " + I("RotateCcw"), "drill(window.id)")}</div>
- <h2 class="question">${rich(x.q)}</h2>
+ <h2 class="question">${rich(x.q)}</h2>${illustrations(x)}
+ <button type="button" id="guideButton" aria-controls="walk" aria-expanded="false" onclick="guide(this.getAttribute('aria-expanded')==='true'?-1:0)">${I("GraduationCap", 21)} Spiegami da zero ${I("ChevronRight", 17)}</button>
+ <div id="walk" tabindex="-1" aria-live="polite"></div>
  <form onsubmit="event.preventDefault();window.answer()">${x.parts.length > 1 ? '<p class="sub">Puoi verificare anche una risposta parziale. Compila un campo per ogni risultato.</p>' : ""}
  ${fields(x)}<div class="row wrap spaced">${B("Verifica", "", "primary")}<span class="sub">Conta il primo tentativo.</span></div></form>
  <div id="feedback" aria-live="polite"></div><div class="row wrap spaced">${B(I("Lightbulb") + " Indizio", "hint()")}${B("Passo successivo", "reveal(1)")}${B("Soluzione completa", "reveal(100)")}${B("Teoria", "theory()")}</div><div id="info"></div><div id="solution"></div>`) +
@@ -901,7 +1283,11 @@ function log(x, ok, a, h = false, seconds = 0) {
 }
 function hint() {
   help = true;
-  $("#info").innerHTML = `<div class="hint">${T[id].easy}</div>`;
+  $("#info").innerHTML = map(
+    route(current),
+    (g) =>
+      `<div class="hint"><b>${g.prefix}${esc(g.lesson.name)}</b><p>${esc(g.lesson.why)}</p></div>`,
+  );
 }
 function theory() {
   help = true;
@@ -926,7 +1312,7 @@ function theory() {
 function reveal(n) {
   help = true;
   let x = current;
-  show += n;
+  show = Math.min(x.steps.length, show + n);
   $("#solution").innerHTML =
     steps(x, show) +
     (show >= x.steps.length
@@ -943,6 +1329,7 @@ function reviewAnswer(item, answer) {
   const x = replay(item),
     mark = assess(x, answer);
   return (
+    illustrations(x) +
     feedback(x, mark) +
     (mark.ok
       ? "<details><summary>Procedimento</summary>" + steps(x) + "</details>"
@@ -960,7 +1347,7 @@ function exams() {
         '<h2 id="left"></h2>',
       ) +
       box(
-        `<div class="row wrap">${map(exam.tasks, (_, i) => B(i + 1, `exam.i=${i};saveExam();render()`, i === exam.i ? "primary" : (Array.isArray(exam.a[i]) ? exam.a[i].some(Boolean) : exam.a[i]) ? "fav" : ""))}</div><h2 class="question">${rich(x.q)}</h2>${fields(x, exam.a[exam.i], true)}<div class="row spread spaced">${B("Termina", "finish(false)")}${exam.i + 1 < exam.tasks.length ? B("Avanti", "exam.i++;saveExam();render()", "primary") : B("Consegna", "finish(false)", "primary")}</div>`,
+        `<div class="row wrap">${map(exam.tasks, (_, i) => B(i + 1, `exam.i=${i};saveExam();render()`, i === exam.i ? "primary" : (Array.isArray(exam.a[i]) ? exam.a[i].some(Boolean) : exam.a[i]) ? "fav" : ""))}</div><h2 class="question">${rich(x.q)}</h2>${illustrations(x)}${fields(x, exam.a[exam.i], true)}<div class="row spread spaced">${B("Termina", "finish(false)")}${exam.i + 1 < exam.tasks.length ? B("Avanti", "exam.i++;saveExam();render()", "primary") : B("Consegna", "finish(false)", "primary")}</div>`,
       )
     );
   }
@@ -1728,7 +2115,7 @@ function settings() {
       `<label>Nome<input maxlength="36" value="${esc(db.name)}" onchange="db.name=this.value||'Xuan';save();render()"></label><h3 class="spaced">Backup locale</h3><p>Esporta appunti, progressi, simulazioni, appelli e sorgenti. Libri e prove importati rimangono separati.</p>${B("Esporta JSON", `download(JSON.stringify(db),'Axiom.json')`, "primary")}<label class="file">Ripristina<input type="file" accept=".json" onchange="restore(this.files[0])"></label>`,
     ) +
     box(
-      `<h3>Axiom 1.2 · Wu Xuan</h3><p>App indipendente per Informatica, Università di Verona, Borgo Roma. Anno accademico 2026/27. Gli esercizi di Axiom sono originali e i punteggi sono indicativi. Argomenti e divisione in parti sono percorsi di studio, non un elenco di convocazioni ufficiali.</p><a href="${calendar}" target="_blank" rel="noopener">UniVR ↗</a> · <a href="./licenses.txt" target="_blank">Licenze</a>`,
+      `<h3>Axiom 1.3 · Wu Xuan</h3><p>App indipendente per Informatica, Università di Verona, Borgo Roma. Anno accademico 2026/27. Gli esercizi di Axiom sono originali e i punteggi sono indicativi. Argomenti e divisione in parti sono percorsi di studio, non un elenco di convocazioni ufficiali.</p><a href="${calendar}" target="_blank" rel="noopener">UniVR ↗</a> · <a href="./licenses.txt" target="_blank">Licenze</a>`,
     )
   );
 }
@@ -1948,6 +2335,7 @@ async function showPage(n) {
 dlg.onclose = () => {
   if (dlg.open) return;
   dlg.className = "";
+  dlg.removeAttribute("aria-label");
   reader?.loadingTask?.destroy();
   reader = null;
   dlg.innerHTML = "";
@@ -1960,6 +2348,11 @@ document.addEventListener("keydown", (e) => {
   }
 });
 Object.assign(window, {
+  guide,
+  endGuide,
+  showFormTable,
+  openCalc,
+  openTable,
   go,
   save,
   render,

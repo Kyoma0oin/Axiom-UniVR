@@ -179,3 +179,61 @@ print("All 80 advanced sets with explanations fit three viewports")
 
 assert not errors,errors
 print("OK")
+
+ev("openTable()")
+assert p.locator(".formulaRow").count()==180
+assert p.locator(".formulaSection").count()==7
+for width in [320,390,768,1280]:
+ p.set_viewport_size({"width":width,"height":830})
+ ev("document.querySelectorAll('.formulaSection').forEach(el=>el.open=true)")
+ assert ev("document.body.scrollWidth<=innerWidth&&!document.querySelector('.katex-error')"),width
+p.fill(".formulaFilter input","Rolle")
+assert p.locator(".formulaRow").count()==1
+click(".formulaRow summary")
+assert p.locator(".formulaRow details p").first.is_visible()
+click("[data-view=cards]")
+assert p.locator(".reference").count()==1
+click("[data-view=table]")
+assert p.locator(".formulaRow").count()==1
+p.set_viewport_size({"width":390,"height":820})
+ev("drill(28,66,5,'case')")
+assert "non definita" in p.locator(".explore output").inner_text()
+p.locator(".explore input").press("ArrowRight")
+assert "non definita" not in p.locator(".explore output").inner_text()
+p.locator("#answer").fill("3")
+click("#guideButton")
+assert "Coniugato" in p.locator("#walk").inner_text()
+click("#walk .primary")
+p.get_by_text("Fammi vedere i conti",exact=True).first.click()
+assert "radice" in p.locator("#walk").inner_text()
+click("#walk .primary")
+click("#walk .text")
+for i in range(4):click("#walk .primary")
+assert p.input_value("#answer")=="3" and p.locator("#walk").inner_text()==""
+p.locator("#part1").focus()
+click("header .openCalculator")
+click(".angles button:last-child")
+for k in ["sin","3","0",")","="]:click(f'.keys [data-key="{k}"]')
+assert p.locator("#result").inner_text()=="0,5"
+click(".insert button")
+assert p.input_value("#part1")=="0,5" and p.input_value("#answer")=="3"
+click("header .openCalculator")
+p.fill("#expression","1/0")
+p.press("#expression","Enter")
+assert "zero" in p.locator("#result").inner_text()
+p.fill("#expression","Ans+2")
+p.press("#expression","Enter")
+assert p.locator("#result").inner_text()=="2,5"
+p.keyboard.press("Escape")
+click("header .openCalculator")
+assert p.locator("#result").inner_text()=="2,5"
+for width in [320,390,1280]:
+ p.set_viewport_size({"width":width,"height":740})
+ assert ev("document.querySelector('dialog').scrollWidth<=document.querySelector('dialog').clientWidth")
+p.keyboard.press("Escape")
+for width in [320,390,1280]:
+ p.set_viewport_size({"width":width,"height":825})
+ issues=ev("""()=>{let issues=[];for(let i=0;i<80;i++){drill(i,53,6,'case');guide();if(document.body.scrollWidth>innerWidth||!document.querySelector('.guided .concept')||document.querySelector('.katex-error'))issues.push(i)}return issues}""")
+ assert not issues,(width,issues)
+assert not errors,errors
+print("Formula tables, interactive plots, walkthroughs and calculator OK")

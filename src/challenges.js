@@ -29,11 +29,13 @@ export function challenge(id, seed, level) {
     why,
     type,
   });
+  let extra = [];
   const make = (q, guide, ...parts) => ({
     id,
     seed,
     level,
     kind: "case",
+    figures: [{ id, advanced: true, values: [a, b, c, d, e, ...extra] }],
     q,
     parts,
     ans: parts.map((x) => x.value).join(" ; "),
@@ -53,6 +55,7 @@ export function challenge(id, seed, level) {
         [h, h * a + 1, h * b + c, h * u + v],
         [0, j, j * c + e, j * v + e * z],
       ]);
+      extra = [h, j, u, v, j * v + e * z];
       const built = make(
         `L’ultima colonna di ${m} contiene i termini noti. Riduci il sistema in x, y, z e risali dalla terza riga.`,
         `Sottrai ${h} volte la prima riga dalla seconda, termini noti inclusi. Resta y + ${c}z = ${v}.`,
@@ -83,6 +86,7 @@ export function challenge(id, seed, level) {
       const u = r(3, 0) ? 1 : 0,
         v = r(3, 0) ? 0 : 1,
         w = r(3, 0) ? 0 : r(k);
+      extra = [u, v, w];
       return make(
         `Considera la matrice aumentata ${matrix([
           [1, b, c, d],
@@ -127,6 +131,7 @@ export function challenge(id, seed, level) {
         y = r(k, -3),
         u = a * x + y,
         v = t * x + b * y;
+      extra = [u, v];
       return make(
         `Data A = ${m}, risolvi $A(x,y)^T=(${u},${v})^T$ usando l’inversa. Calcola anche l’elemento in alto a destra dell’inversa.`,
         "Per una matrice 2×2 il determinante è il prodotto della diagonale principale meno quello dell’altra diagonale.",
@@ -161,6 +166,7 @@ export function challenge(id, seed, level) {
         p = a * x - b * y,
         q = b * x + a * y,
         t = a * a + b * b;
+      extra = [p, q];
       return make(
         `Considera la base ortogonale $u=(${a},${b}),\\ v=(-${b},${a})$ e il punto $P=(${p},${q})$. Trova le coordinate di P nella base e il quadrato della distanza dall’origine.`,
         `I due vettori sono ortogonali perché ${a}×(−${b}) + ${b}×${a} = 0. La loro norma al quadrato è ${t}.`,
@@ -191,6 +197,7 @@ export function challenge(id, seed, level) {
     case 61: {
       const link = r(2, 0) ? b : 0,
         dim = link ? 1 : 2;
+      extra = [link];
       return make(
         `Studia la diagonalizzabilità su ℝ di A = ${matrix([
           [a, link, c],
@@ -233,6 +240,7 @@ export function challenge(id, seed, level) {
         v = Number(x >= 8 === y >= 8 && x >= 8 !== S >= 8);
       const X = bits(x, 4),
         Y = bits(y, 4);
+      extra = [X, Y, cin];
       return make(
         `Due bus a 4 bit portano A = ${X} e B = ${Y}. Un MUX sceglie A con S=0 e B con S=1. Calcola anche A NAND B bit per bit e la somma A+B con riporto iniziale ${cin}. Per l’overflow considera il complemento a due.`,
         "Mantieni quattro bit per le uscite. Valuta il riporto come somma senza segno e l’overflow come somma con segno.",
@@ -272,6 +280,7 @@ export function challenge(id, seed, level) {
         l = r(vars - 1),
         groups = r(4, 2),
         states = 2 ** l + groups;
+      extra = [vars, l, groups, states];
       return make(
         `Un controllore ha ${states} stati. Una sua uscita usa una mappa di Karnaugh con ${vars} variabili e un gruppo valido di ${2 ** l} celle. Dimensiona la codifica binaria minima e il termine semplificato.`,
         "Tieni separati il numero di stati della macchina e il numero di variabili nella mappa dell’uscita.",
@@ -345,6 +354,7 @@ export function challenge(id, seed, level) {
             return "0";
           })
           .join("");
+      extra = [word, input];
       return make(
         `La Mealy emette 1 alla fine di ogni occorrenza di ${word}, anche sovrapposta. Leggi ${input} da sinistra, con posizioni da 1 e senza memoria iniziale.`,
         "Fai avanzare di una sola posizione la finestra di tre bit, anche quando riconosci la parola.",
@@ -378,6 +388,7 @@ export function challenge(id, seed, level) {
         [X, Y] = [(X + Y) % 256, (X + c) % 256];
         history.push("(" + X + ", " + Y + ")");
       }
+      extra = [x, y, t];
       return make(
         `Registri unsigned di 8 bit x=${x}, y=${y}. A ogni fronte esegui x <= x+y e y <= x+${c} con assegnamenti non bloccanti. Simula ${t} fronti.`,
         "Per ogni fronte calcola entrambi i nuovi valori dalla vecchia coppia. Conserva solo gli 8 bit bassi, cioè il resto modulo 256.",
@@ -410,6 +421,7 @@ export function challenge(id, seed, level) {
         times = r(14, 2),
         init = r(17, -8),
         out = init - (times * (times + 1)) / 2;
+      extra = [pc, delta, times, init];
       return make(
         `LC-3. LEA R1 con offset ${delta} si trova all’indirizzo decimale ${pc}. Poi R0 vale ${init} e R2 vale −${times}. Ripeti ADD R0,R0,R2 e ADD R2,R2,#1 con BRn al primo ADD del ciclo. Usa valori decimali.`,
         "Per LEA il PC è già incrementato. Nel ciclo BRn legge i flag aggiornati dal secondo ADD.",
@@ -474,6 +486,7 @@ export function challenge(id, seed, level) {
         B = 2 ** r(3, 3),
         S = 2 ** r(4, 2),
         pa = F * P + (A % P);
+      extra = [A, P, F, B, S];
       return make(
         `Indirizzo virtuale ${A}, pagine da ${P} byte. Il frame assegnato è ${F}. La cache fisica ha ${S} insiemi e blocchi da ${B} byte. Numerazione da zero. Usa numeri decimali.`,
         "Mantieni lo stesso offset traducendo la pagina virtuale in frame. Solo dopo la traduzione separa tag, indice e offset della cache.",
@@ -532,6 +545,7 @@ export function challenge(id, seed, level) {
     case 30:
     case 70: {
       const t = r(8, 0);
+      extra = [t];
       return make(
         `Per $f(x)=(x-${t})^{${b}x+${d}}$ studia il ramo con base strettamente positiva. Valuta il logaritmo naturale della funzione in x = ${t + 1} e la derivata di f nello stesso punto.`,
         "Nell’intervallo con base positiva prendi il logaritmo e trasforma la potenza nel prodotto tra esponente e logaritmo della base.",
@@ -557,6 +571,7 @@ export function challenge(id, seed, level) {
     case 69: {
       const m = r(2, 0) ? 1 : -1,
         z = m * d;
+      extra = [z];
       return make(
         `Sia $g(x)=e^{${a}x}-1-${a}x${z > 0 ? "+" : ""}${z}(1-\\cos(${b}x))$. Sviluppa in 0 fino al terzo ordine. Trova anche $\\lim_{n\\to\\infty}(1+g(1/n))^{n^2}=e^L$.`,
         "I termini di grado zero e uno dell’esponenziale si cancellano. Il coseno contribuisce solo ai gradi pari.",
@@ -581,6 +596,7 @@ export function challenge(id, seed, level) {
     case 29: {
       const s = r(k, -2),
         v = b + a;
+      extra = [s, v];
       return make(
         `Prolunga per continuità in $x=${s}$ la funzione $f(x)=\\frac{\\sqrt{${v * v}+${a}(x-(${s}))}-${v}}{x-(${s})}$. Calcola anche la derivata del prolungamento in quel punto.`,
         "Moltiplica sopra e sotto per il coniugato. Al numeratore resta una differenza di quadrati. Cancella il fattore comune solo per x diverso dal punto.",
@@ -622,6 +638,7 @@ export function challenge(id, seed, level) {
     case 34: {
       const sign = r(2, 0) ? 1 : -1,
         t = b + 1;
+      extra = [sign];
       return make(
         `Per la serie $\\sum_{k=${e}}^\\infty ${a}\\left(\\frac{${sign}}{${t}}\\right)^k$ trova primo termine, ragione e somma.`,
         "L’indice iniziale è diverso da zero. Riscrivi la coda come una nuova serie a partire dall’indice zero.",
@@ -691,6 +708,7 @@ export function challenge(id, seed, level) {
     case 72: {
       let m = r(4, 2),
         n = r(4, 2);
+      extra = [m, n];
       return make(
         `Siano A e B finiti con ${m} ed ${n} elementi. Da A verso B conta le relazioni, le funzioni totali e le funzioni parziali che non sono totali.`,
         "Rappresenta A×B come una griglia. Una relazione sceglie celle liberamente, una funzione sceglie al massimo un’immagine per riga.",
@@ -837,6 +855,7 @@ export function challenge(id, seed, level) {
         w = [...v];
       w[i + 1] += w[i];
       w[i + 2] = w[i + 1] - d;
+      extra = [i, ...v];
       return make(
         `In C, struct P { int x; }; struct P v[]={${v.map((x) => "{" + x + "}").join(",")}}; struct P *p=v+${i}; p[1].x+=p->x; (++p)->x+=${b}; p[1].x=p->x-${d}; Si assuma sizeof(struct P)=4 byte.`,
         "Usa gli indici a partire da zero. p[1] è l’elemento successivo a quello puntato. ++p sposta il puntatore prima di leggere il campo.",
@@ -937,6 +956,7 @@ export function challenge(id, seed, level) {
     case 32: {
       const t = r(8, -5),
         u = t + a;
+      extra = [t];
       return make(
         `Studia $f(x)=(x-(${t}))^3-${3 * a * a}(x-(${t}))+${b}$. Trova le ascisse degli estremi locali e il valore del minimo locale.`,
         `Poni z = x − (${t}). La derivata è 3z² − ${3 * a * a}. I due zeri sono z = ±${a}.`,
@@ -964,6 +984,7 @@ export function challenge(id, seed, level) {
       let counts = [1, 1];
       for (let i = 2; i <= m; i++)
         counts.push(1 + counts[i - 1] + counts[i - 2]);
+      extra = [m];
       return make(
         `In C, int f(int n){ if(n==0)return ${a}; if(n==1)return ${b}; return f(n-1)+f(n-2)+${c}; } Valuta f(${m}) senza memorizzazione, contando anche la chiamata iniziale.`,
         "Distingui i valori restituiti dal numero di invocazioni. Ogni caso base richiede una sola chiamata.",
@@ -983,6 +1004,7 @@ export function challenge(id, seed, level) {
     case 56: {
       const t = r(5, 3),
         m = r(5, 2);
+      extra = [t, m];
       return make(
         `Hai ${t} prove indipendenti. Ogni prova riesce con probabilità 1/${m}. Per il numero X di successi calcola media, varianza e probabilità di almeno un successo.`,
         "Le prove hanno probabilità costante e sono indipendenti. X segue una binomiale.",

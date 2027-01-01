@@ -4,6 +4,7 @@ const cp = (s, d = s) =>
   fs.cpSync("node_modules/" + s, "www/" + d, { recursive: true });
 fs.rmSync("www", { recursive: true, force: true });
 fs.cpSync("public", "www", { recursive: true });
+fs.copyFileSync("android/res/drawable/logo.png", "www/logo.png");
 cp("iverilog-wasm", "iv");
 cp("@live-codes/clang-wasm/assets", "clang");
 for (let x of ["katex.min.css", "fonts"]) cp("katex/dist/" + x, x);

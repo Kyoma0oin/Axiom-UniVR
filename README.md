@@ -1,35 +1,41 @@
 # Axiom
 
+<img src="android/res/drawable/logo.png" width="72" alt="Logo di Axiom">
+
 **Sviluppata da Wu Xuan** per il primo anno di Informatica a Verona, Borgo Roma, 2026/27. Applicazione indipendente, in italiano.
 
-## Scarica e installa Axiom 1.2 Beta
+## Scarica e installa Axiom 1.3 Beta
 
-Scegli il tuo dispositivo. I link scaricano i file della [release v1.2.0-beta.1](https://github.com/Kyoma0oin/Axiom-UniVR/releases/tag/v1.2.0-beta.1) senza richiedere un account GitHub.
+Scegli il tuo dispositivo. I link scaricano i file della [release v1.3.0-beta.1](https://github.com/Kyoma0oin/Axiom-UniVR/releases/tag/v1.3.0-beta.1) senza richiedere un account GitHub.
 
 | Sistema | Download | Come avviare Axiom |
 | --- | --- | --- |
-| Windows 10 e 11 · x64 | [Scarica EXE](https://github.com/Kyoma0oin/Axiom-UniVR/releases/download/v1.2.0-beta.1/Axiom-Windows-x64.exe) · 45,4 MiB | Apri l’eseguibile portatile. Richiede Microsoft Edge WebView2 aggiornato. |
-| Android 8 o successivo | [Scarica APK](https://github.com/Kyoma0oin/Axiom-UniVR/releases/download/v1.2.0-beta.1/Axiom-Android.apk) · 32,6 MiB | Apri l’APK e avvia **Axiom Studio**. Se hai la 1.1, segui la procedura qui sotto per trasferire i dati. |
-| Linux · Debian e Ubuntu amd64 | [Scarica DEB](https://github.com/Kyoma0oin/Axiom-UniVR/releases/download/v1.2.0-beta.1/Axiom-Linux-amd64.deb) · 34,7 MiB | Dalla cartella del download esegui `sudo apt install ./Axiom-Linux-amd64.deb`, poi apri Axiom dal menu. |
-| macOS · Apple Silicon e Intel | [Scarica ZIP universale](https://github.com/Kyoma0oin/Axiom-UniVR/releases/download/v1.2.0-beta.1/Axiom-macOS-Universal.zip) · 69,6 MiB | Estrai lo ZIP e trascina `Axiom.app` in Applicazioni. |
-| iPhone e iPad · iOS e iPadOS 16 o successivi | [Scarica i sorgenti con il progetto Xcode](https://github.com/Kyoma0oin/Axiom-UniVR/archive/refs/tags/v1.2.0-beta.1.zip) | Richiede un Mac. Segui le [istruzioni di compilazione](#iphone-e-ipad). Non è disponibile un IPA firmato. |
+| Windows 10 e 11 · x64 | [Scarica EXE](https://github.com/Kyoma0oin/Axiom-UniVR/releases/download/v1.3.0-beta.1/Axiom-Windows-x64.exe) · 45,7 MiB | Apri l’eseguibile portatile. Richiede Microsoft Edge WebView2 aggiornato. |
+| Android 8 o successivo | [Scarica APK](https://github.com/Kyoma0oin/Axiom-UniVR/releases/download/v1.3.0-beta.1/Axiom-Android.apk) · 32,7 MiB | Aggiorna **Axiom Studio 1.2** aprendo l’APK. Se hai la 1.1, segui la procedura qui sotto. |
+| Linux · Debian e Ubuntu amd64 | [Scarica DEB](https://github.com/Kyoma0oin/Axiom-UniVR/releases/download/v1.3.0-beta.1/Axiom-Linux-amd64.deb) · 34,8 MiB | Dalla cartella del download esegui `sudo apt install ./Axiom-Linux-amd64.deb`, poi apri Axiom dal menu. |
+| macOS · Apple Silicon e Intel | [Scarica ZIP universale](https://github.com/Kyoma0oin/Axiom-UniVR/releases/download/v1.3.0-beta.1/Axiom-macOS-Universal.zip) · 70,0 MiB | Estrai lo ZIP e trascina `Axiom.app` in Applicazioni. |
+| iPhone e iPad · iOS e iPadOS 16 o successivi | [Scarica i sorgenti con il progetto Xcode](https://github.com/Kyoma0oin/Axiom-UniVR/archive/refs/tags/v1.3.0-beta.1.zip) | Richiede un Mac. Segui le [istruzioni di compilazione](#iphone-e-ipad). Non è disponibile un IPA firmato. |
 
-[Note della versione e tutti i file](https://github.com/Kyoma0oin/Axiom-UniVR/releases/tag/v1.2.0-beta.1) · [Impronte SHA-256 dei pacchetti](https://github.com/Kyoma0oin/Axiom-UniVR/releases/download/v1.2.0-beta.1/SHA256SUMS.txt) · [Codice sorgente della beta](https://github.com/Kyoma0oin/Axiom-UniVR/archive/refs/tags/v1.2.0-beta.1.zip)
+[Note della versione e tutti i file](https://github.com/Kyoma0oin/Axiom-UniVR/releases/tag/v1.3.0-beta.1) · [Impronte SHA-256 dei pacchetti](https://github.com/Kyoma0oin/Axiom-UniVR/releases/download/v1.3.0-beta.1/SHA256SUMS.txt) · [Codice sorgente della beta](https://github.com/Kyoma0oin/Axiom-UniVR/archive/refs/tags/v1.3.0-beta.1.zip)
 
 ### Passare dalla 1.1 su Android
 
-La nuova firma richiede un’installazione separata. Puoi tenere entrambe le versioni.
+Se hai già Axiom Studio 1.2, la 1.3 mantiene firma e identificatore. Prima di aggiornare fai una copia dei progressi con **Impostazioni → Esporta JSON**.
+
+Axiom 1.1 ha una firma diversa. Puoi tenere entrambe le app e trasferire i dati come segue.
 
 1. In Axiom 1.1 apri **Impostazioni → Esporta JSON**. Conserva anche gli ZIP e i PDF originali.
-2. Installa l’APK della 1.2 e apri **Axiom Studio**. In **Impostazioni → Ripristina** seleziona il JSON. Il ripristino sostituisce i dati presenti nella nuova app.
+2. Installa l’APK della 1.3 e apri **Axiom Studio**. In **Impostazioni → Ripristina** seleziona il JSON. Il ripristino sostituisce i dati presenti nella nuova app.
 3. Controlla appunti e progressi, poi reimporta gli originali in **Materiali**. Tieni la 1.1 finché non hai verificato il passaggio.
 
-### Novità della 1.2
+### Novità della 1.3
 
-- **Teoria** è nella barra inferiore su telefono e nel menu laterale su PC. Cerca un argomento o scegli una materia e un capitolo. Le 80 lezioni hanno tre modalità, con esempi svolti e collegamenti al formulario di 180 schede.
-- **Allenamento** propone anche problemi con più risultati intermedi e richieste abbinate. Per un esempio, prova Gauss a livello Esame. Le varianti ruotano tenendo conto delle ultime 240 tracce, comprese quelle saltate. Le ripetizioni restano possibili.
-- **Correzione** distingue i risultati giusti, errati e mancanti. Può riconoscere un segno invertito, un reciproco o i singoli bit sbagliati. Se sbagli tutto, vedi lo svolgimento completo. La valutazione riguarda i valori nei campi. Un procedimento scritto liberamente richiede una verifica personale.
-- **Riprova i punti errati** conserva le parti esatte. La cronologia registra il primo tentativo. Nelle simulazioni i punti si dividono fra i risultati richiesti da ciascun quesito.
+- **Spiegami da zero** è sotto la traccia di allenamento. Leggi perché usare quel metodo, segui un piccolo esempio e tocca **Applica alla traccia**. Avanza un passaggio alla volta. Puoi rileggere il testo e tornare al passaggio precedente senza perdere le risposte. Alcuni passaggi includono **Fammi vedere i conti**. Alla fine trovi come controllare il risultato. Aprire la guida conta come aiuto.
+- **Teoria** contiene 80 lezioni. In **Da zero** parti da un esempio prima della formula. Con **Universitaria** trovi un problema a più passaggi e con **Ripasso** puoi rivedere la regola rapidamente.
+- **Tabella formule** nella schermata iniziale raccoglie 180 formule, teoremi e regole divisi in sette materie e in capitoli. Apri **Metodo ed esempio** per vedere come applicare una voce. La ricerca e i preferiti funzionano anche nella vista **Schede**.
+- **Grafici e tabelle** usano i dati della traccia. Esplora una curva con il cursore o apri la tabella numerica. Le approssimazioni visuali sono orientative. Nei problemi guidati dei 74 argomenti quantitativi trovi, a seconda del caso, funzioni, mappe di Karnaugh, segnali, matrici, schemi di memoria e distribuzioni. Nei quesiti brevi la figura è disponibile su 54 argomenti. Gli esercizi di inglese hanno la guida testuale.
+- **Calcolatrice scientifica** nella barra superiore. Usa radianti o gradi, parentesi, potenze, radici, logaritmi, funzioni trigonometriche, fattoriali e percentuali. La virgola e il punto sono separatori decimali. % divide per 100. Ans richiama l’ultimo risultato confermato. La cronologia conserva fino a dodici calcoli nella sessione. In un esercizio numerico scegli la destinazione e premi **Inserisci**.
+- La nuova icona è disponibile nell’interfaccia e nei pacchetti. Su Windows l’EXE incorpora sette risoluzioni per il file e la finestra.
 
 ### Prima di installare
 
@@ -39,7 +45,7 @@ La nuova firma richiede un’installazione separata. Puoi tenere entrambe le ver
 
 ### iPhone e iPad
 
-1. Sul Mac estrai lo [ZIP del progetto](https://github.com/Kyoma0oin/Axiom-UniVR/archive/refs/tags/v1.2.0-beta.1.zip). Apri il Terminale nella cartella che contiene `package.json`.
+1. Sul Mac estrai lo [ZIP del progetto](https://github.com/Kyoma0oin/Axiom-UniVR/archive/refs/tags/v1.3.0-beta.1.zip). Apri il Terminale nella cartella che contiene `package.json`.
 2. Con Node.js 24, npm e Xcode installati, esegui i comandi seguenti.
 
    ```sh
@@ -75,7 +81,7 @@ npm run build
 python3 -m http.server 8320 --bind 127.0.0.1 --directory www
 ```
 
-Per l’avvio desktop, dopo la build usa `go run .`. Per generare i pacchetti desktop da Linux usa `python3 package_desktop.py` con dpkg-deb installato. Per iOS esegui `npx cap sync ios` e `npx cap open ios` su macOS. Per Android occorrono JDK 21, zip, Android SDK 35 e una chiave locale. Definisci le variabili BT (cartella build-tools 35), JAR (percorso android.jar), KEYSTORE (chiave personale) e KEYPASS (password locale) ed esegui `bash android/build.sh`. Le chiavi non sono distribuite.
+Per l’avvio desktop, dopo la build usa `go run .`. Per generare i pacchetti desktop da Linux usa `python3 package_desktop.py` con dpkg-deb e ImageMagick 7 installati. La creazione delle risorse Windows usa `go run github.com/akavel/rsrc@v0.10.2`. Per iOS esegui `npx cap sync ios` e `npx cap open ios` su macOS. Per Android occorrono JDK 21, zip, Android SDK 35 e una chiave locale. Definisci le variabili BT (cartella build-tools 35), JAR (percorso android.jar), KEYSTORE (chiave personale) e KEYPASS (password locale) ed esegui `bash android/build.sh`. Le chiavi non sono distribuite.
 
 ## Componenti
 

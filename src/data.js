@@ -100,8 +100,28 @@ export function task(id, seed = 1, level = 3) {
     b = 1 + pick(k),
     c = 1 + pick(k),
     d = 1 + pick(k);
-  const [q, ans, ...steps] = topics[id].gen(a, b, c, d, pick, level);
-  return { id, seed, level, q, ans: String(ans), steps };
+  const values = [a, b, c, d];
+  const [q, ans, ...steps] = topics[id].gen(
+    a,
+    b,
+    c,
+    d,
+    (m) => {
+      const value = pick(m);
+      values.push(value);
+      return value;
+    },
+    level,
+  );
+  return {
+    id,
+    seed,
+    level,
+    q,
+    ans: String(ans),
+    steps,
+    figures: [{ id, values }],
+  };
 }
 unit = "Matrici e sistemi";
 add(

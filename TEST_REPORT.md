@@ -1,3 +1,10 @@
+# Collaudo della 1.3.0-beta.1
+
+- `npm test` verifica i generatori precedenti, le formule e il timer. La nuova suite copre 2.240 combinazioni di 80 argomenti, sette livelli e quattro tipi di esercizio. Controlla che la guida corrisponda ai passaggi, che la figura sia riproducibile e che i dati visualizzati siano finiti. Per ogni livello viene provato un seme per argomento e tipo. La suite non sostituisce una revisione didattica di ogni possibile variante.
+- Test di calcolo su operatori, precedenza, funzioni, modalità angolari, notazione scientifica e input non validi. Prove in Chromium di uso dei tasti, cronologia di sessione, inserimento nel campo prescelto, cursore del grafico, cambio di vista, ricerca fra le 180 voci, apertura e ritorno dalla guida con risposte in corso. Controllo di larghezza a 320, 390, 768 e 1280 px per le sezioni del formulario. Guide degli 80 argomenti aperte a 320, 390 e 1280 px.
+- `go test ./...` superato. Controllati i file JS, CSS e il logo incorporati nei pacchetti desktop. Verificati il gruppo icone dell’EXE con sette dimensioni, le due architetture e l’icona del pacchetto Mac, il server estratto dal DEB Linux, le firme APK v2 e v3 e le 314 risorse della build Android. Il certificato corrisponde a quello della beta 1.2.
+- Capacitor ha sincronizzato il progetto iOS. Le verifiche non includono installazione su dispositivi fisici, collaudo nativo Windows e macOS o firma iOS.
+
 # Collaudo della 1.2.0-beta.1
 
 - `npm test` controlla 80.000 generazioni di base e le 180 schede del formulario, oltre ai test del timer. La suite aggiuntiva verifica 35 tracce per ciascuna combinazione di 80 argomenti e 7 livelli. Nelle 560 serie così ottenute, ciascuna di 35 tracce, nessun enunciato si è ripetuto all’interno della propria serie. Il campione è riproducibile e non garantisce varianti illimitate.

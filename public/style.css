@@ -1820,3 +1820,904 @@ body.dark {
     padding: 9px 12px;
   }
 }
+
+/* Studio · surfaces and shortcuts */
+body {
+  --shade: 0 6px 21px #20235207, 0 1px 3px #20235205;
+  --accent: #5031cf;
+  --tint: #eeeafe;
+  --bg: #f4f6fb;
+  --fg: #151b35;
+  --muted: #59637d;
+}
+body.dark {
+  --shade: 0 5px 25px #0002;
+  --bg: #0e1020;
+  --paper: #191c30;
+  --muted: #b4bcd7;
+  --fg: #f7f6ff;
+  --line: #303651;
+  --tint: #2e2955;
+  --accent: #c0b1ff;
+}
+#body {
+  background: radial-gradient(
+      ellipse at 86% 0,
+      color-mix(in srgb, var(--accent) 5%, transparent),
+      transparent 46%
+    )
+    no-repeat;
+  background-size: 100% 720px;
+  min-height: 100vh;
+}
+.brand img {
+  border-radius: 11px;
+  box-shadow: 0 4px 11px #3715bc26;
+}
+aside button.active {
+  background: var(--tint);
+  color: var(--accent);
+  box-shadow: inset 3px 0 var(--tone);
+}
+header {
+  background: color-mix(in srgb, var(--paper) 89%, transparent);
+  backdrop-filter: blur(20px);
+}
+header button:not(.avatar, .pomo) {
+  background: transparent;
+}
+header button:not(.avatar, .pomo):hover {
+  background: var(--tint);
+}
+header .openCalculator {
+  color: var(--accent);
+}
+.hero,
+.dark .hero {
+  background:
+    radial-gradient(ellipse at 91% 100%, #7a53f3, transparent 58%),
+    linear-gradient(125deg, #221078, #4421c9 59%, #7356ed);
+  box-shadow: 0 10px 24px #421fc221;
+}
+.hero:after {
+  position: absolute;
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  z-index: -2;
+  background-image: radial-gradient(circle, #fff4 1px, transparent 1.5px);
+  background-size: 18px 18px;
+  mask-image: linear-gradient(90deg, transparent 42%, black);
+}
+.hero h2 {
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.hero p {
+  color: #f4f0ff;
+}
+.hero small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ecedff;
+}
+.hero small:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: #67ffce;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #72ffda20;
+}
+.hero button {
+  color: #3f1cb9;
+}
+.launch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 17px 0 20px;
+}
+.launch button {
+  padding: 13px 8px;
+  box-shadow: var(--shade);
+  border-radius: 15px;
+}
+.launch button svg {
+  color: var(--accent);
+}
+.launch button + button svg {
+  color: var(--success);
+}
+.card {
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--subjectTone) 7%, var(--paper)),
+    var(--paper) 60%
+  );
+}
+.card h3 {
+  letter-spacing: -0.022em;
+}
+.card:hover {
+  border-color: color-mix(in srgb, var(--subjectTone) 55%, var(--line));
+  transform: translateY(-3px);
+}
+.card .line {
+  height: 5px;
+  border-radius: 8px;
+}
+.train > section,
+.exam > section:has(.question) {
+  padding: clamp(15px, 3vw, 30px);
+}
+.train .question,
+.exam .question {
+  margin: 18px 0 20px;
+  letter-spacing: -0.014em;
+  text-wrap: pretty;
+}
+.train form {
+  padding: 18px 0 0;
+  border-top: 1px solid var(--line);
+}
+.train form > .sub {
+  margin-top: 0;
+}
+.train form .primary {
+  min-width: 130px;
+}
+main:not(.home, .courses).formula {
+  max-width: 1070px;
+}
+.viewSwitch,
+.angles {
+  display: inline-flex;
+  gap: 3px;
+  border-radius: 14px;
+  background: var(--line);
+  padding: 4px;
+}
+.viewSwitch button,
+.angles button {
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  padding: 8px 18px;
+}
+.viewSwitch [aria-pressed="true"],
+.angles [aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--paper);
+  box-shadow: 0 2px 6px #18172517;
+}
+.viewSwitch {
+  margin-bottom: 16px;
+}
+.formulaSection {
+  background: var(--paper);
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shade);
+  margin: 0 0 13px;
+  padding: 0;
+  overflow: hidden;
+}
+.formulaSection > summary {
+  list-style: none;
+  padding: 17px 20px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--fg);
+  font-size: 16px;
+  line-height: 1.35;
+}
+.formulaSection > summary::-webkit-details-marker {
+  display: none;
+}
+.formulaSection > summary b {
+  font:
+    800 17px/1.35 Manrope,
+    sans-serif;
+  letter-spacing: -0.025em;
+}
+.formulaSection > summary span:nth-last-child(2) {
+  font-size: 12px;
+  margin-left: auto;
+  background: var(--tint);
+  color: var(--accent);
+  padding: 4px 11px;
+  border-radius: 100px;
+}
+.formulaSection[open] > summary > svg {
+  transform: rotate(90deg);
+}
+.formulaSection > summary:hover {
+  background: color-mix(in srgb, var(--tint) 35%, transparent);
+}
+.formulaSheet,
+.dataScroll table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+}
+.formulaSheet {
+  table-layout: fixed;
+  font-size: 13px;
+}
+.formulaSheet th,
+.formulaSheet td {
+  border-block-start: 1px solid var(--line);
+  padding: 12px 14px;
+  vertical-align: middle;
+}
+.formulaSheet thead th {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.formulaSheet thead th:nth-child(1) {
+  width: 29%;
+}
+.formulaSheet thead th:nth-child(3) {
+  width: 24%;
+}
+.formulaSheet .subHead th {
+  padding: 9px 18px;
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 730;
+}
+.formulaRow th {
+  overflow-wrap: anywhere;
+  position: relative;
+  padding-left: 52px;
+  font-weight: 650;
+}
+.formulaRow button[data-star] {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 9px;
+  border: 0;
+  color: var(--muted);
+}
+.formulaRow button.fav {
+  color: #915900;
+}
+.formulaRow .math {
+  padding: 6px 1px;
+  max-width: 100%;
+  font-size: 15px;
+  text-align: left;
+  background: none;
+  border: 0;
+  margin: 0;
+  overflow: auto;
+}
+.formulaRow details {
+  margin: 0;
+}
+.formulaRow summary,
+.studyFigure summary,
+.calcPast summary {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 650;
+}
+.formulaRow p {
+  margin: 8px 0;
+  line-height: 1.58;
+}
+.formulaRow:has(details[open]) {
+  background: color-mix(in srgb, var(--tint) 24%, var(--paper));
+}
+.illustrations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(345px, 100%), 1fr));
+  align-items: start;
+  gap: 14px;
+  margin: 15px 0 21px;
+}
+.studyFigure {
+  margin: 0;
+  min-width: 0;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--tone) 20%, var(--line));
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--tint) 40%, var(--paper)),
+    color-mix(in srgb, var(--success) 4%, var(--paper))
+  );
+}
+.studyFigure figcaption {
+  font-weight: 750;
+  color: var(--fg);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+.studyFigure figcaption:before {
+  content: "";
+  border-radius: 4px;
+  background: var(--tone);
+  height: 16px;
+  width: 4px;
+}
+.studyFigure p,
+.calcHelp {
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 9px 0 0;
+}
+.studyFigure svg {
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  display: block;
+  font:
+    550 12px Inter,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow: visible;
+}
+.studyFigure .gridline,
+.studyFigure .axis {
+  fill: none;
+  stroke: var(--muted);
+  stroke-opacity: 0.18;
+  stroke-dasharray: 3 3;
+}
+.studyFigure .axis {
+  stroke-opacity: 0.65;
+  stroke-dasharray: none;
+}
+.studyFigure .curve,
+.studyFigure .signal,
+.studyFigure .hole {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.studyFigure .hole {
+  fill: var(--paper);
+}
+.studyFigure .bar,
+.studyFigure .area,
+.studyFigure .venn {
+  fill: var(--tone);
+}
+.studyFigure .bar:nth-of-type(even) {
+  fill: var(--success);
+}
+.studyFigure .area,
+.studyFigure .venn {
+  fill-opacity: 0.16;
+}
+.studyFigure .venn {
+  stroke: var(--tone);
+  stroke-width: 1.8;
+}
+.studyFigure .venn.alt {
+  fill: var(--success);
+  stroke: var(--success);
+}
+.studyFigure details,
+.calcPast {
+  margin-top: 10px;
+}
+.dataScroll {
+  overflow: auto;
+  max-width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  margin: 8px auto 0;
+  background: var(--paper);
+}
+.dataScroll table {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  text-align: center;
+  white-space: nowrap;
+}
+.dataScroll td,
+.dataScroll th {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.dataScroll tbody tr:last-child > * {
+  border: 0;
+}
+.dataScroll th {
+  text-align: left;
+  color: var(--muted);
+}
+.dataScroll thead th {
+  color: var(--accent);
+  background: var(--tint);
+}
+.dataScroll thead th:not(:first-child) {
+  text-align: center;
+}
+.dataScroll tbody tr:hover {
+  background: var(--bg);
+}
+.queue {
+  display: flex;
+  gap: 2px;
+  overflow: hidden;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+.queue span {
+  background: #5b39ce;
+  color: white;
+  text-align: center;
+  padding: 8px 0;
+  min-width: 17px;
+}
+.queue span:nth-child(2) {
+  background: #05796b;
+}
+.queue span:nth-child(3) {
+  background: #325fa8;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studyFigure .bar {
+    transform-origin: bottom;
+    transform-box: fill-box;
+    animation: drawbar 0.4s ease-out;
+  }
+  .illustrations,
+  .formulaSection[open] table {
+    animation: enter 0.22s ease-out;
+  }
+  @keyframes drawbar {
+    from {
+      transform: scaleY(0.04);
+    }
+  }
+}
+dialog.calculator {
+  width: min(94vw, 400px);
+  max-height: 94dvh;
+  padding: 18px;
+  border-radius: 23px;
+  box-shadow: 0 24px 80px #09053440;
+  overscroll-behavior: contain;
+}
+.calculator h2 {
+  font-size: 21px;
+}
+.calculator > .row:first-child button {
+  padding: 8px;
+  border: 0;
+  background: var(--bg);
+}
+.calcScreen {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  margin: 12px 0;
+  padding: 11px 14px;
+}
+.angles {
+  padding: 2px;
+  border-radius: 9px;
+}
+.angles button {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 7px;
+}
+#expression,
+#result {
+  display: block;
+  width: 100%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+#expression {
+  font-size: 18px;
+  border: 0;
+  border-radius: 5px;
+  padding: 4px 0;
+  background: transparent;
+  color: var(--fg);
+}
+#result {
+  color: var(--accent);
+  font-size: 25px;
+  line-height: 1.35;
+  min-height: 34px;
+  font-weight: 730;
+  overflow-wrap: anywhere;
+}
+#result.invalid {
+  font-size: 14px;
+  color: var(--mistake);
+}
+.keys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+}
+.keys button {
+  padding: 0 2px;
+  font-size: 17px;
+  min-height: clamp(37px, 5.6dvh, 48px);
+  font-weight: 620;
+  touch-action: manipulation;
+  justify-content: center;
+}
+.keys button.functionKey {
+  font-size: 14px;
+  color: var(--accent);
+  border-color: transparent;
+  background: var(--bg);
+}
+.keys .operator {
+  background: var(--tint);
+  color: var(--accent);
+  border: 0;
+  font-size: 21px;
+}
+.keys .erase {
+  color: var(--mistake);
+  font-size: 15px;
+}
+.keys button:hover {
+  border-color: var(--tone);
+}
+.keys button:active {
+  background: var(--tone);
+  color: white;
+  transform: scale(0.92);
+}
+.calcPast button {
+  display: flex;
+  justify-content: space-between;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+  border-radius: 0;
+  padding: 10px 3px;
+}
+.calcPast span {
+  flex: 1;
+}
+.insert {
+  margin-top: 12px;
+}
+.insert select {
+  flex: 1;
+}
+@media (max-width: 740px) {
+  header strong {
+    display: none;
+  }
+  header {
+    gap: 4px;
+  }
+  header button {
+    padding: 9px;
+  }
+  .launch {
+    gap: 9px;
+    margin: 13px 0 0;
+  }
+  .launch button {
+    font-size: 12px;
+    padding: 12px 5px;
+    gap: 6px;
+  }
+  .formulaSection > summary {
+    padding: 14px;
+    gap: 8px;
+  }
+  .formulaSection > summary b {
+    font-size: 14px;
+  }
+  .formulaSection > summary span:nth-last-child(2) {
+    padding: 4px 8px;
+  }
+  .formulaSheet,
+  .formulaSheet tbody,
+  .formulaSheet tr,
+  .formulaSheet td,
+  .formulaSheet th {
+    display: block;
+    width: 100%;
+  }
+  .formulaSheet thead {
+    display: none;
+  }
+  .formulaSheet .formulaRow {
+    border-top: 1px solid var(--line);
+    padding: 14px;
+  }
+  .formulaSheet .formulaRow th,
+  .formulaSheet .formulaRow td {
+    border: 0;
+    padding: 0;
+  }
+  .formulaSheet .formulaRow th {
+    padding: 5px 38px 4px 0;
+    font-size: 14px;
+  }
+  .formulaRow button[data-star] {
+    left: auto;
+    right: -5px;
+  }
+  .formulaRow .math {
+    margin: 8px 0;
+    background: var(--bg);
+    padding: 11px 12px;
+  }
+  .formulaRow summary {
+    padding: 4px 0;
+  }
+  .studyFigure {
+    padding: 13px 11px;
+  }
+  .dataScroll td,
+  .dataScroll th {
+    padding: 7px;
+  }
+  .dataScroll table,
+  .studyFigure p {
+    font-size: 12px;
+  }
+  .studyFigure svg {
+    font-size: 13px;
+  }
+  .studyFigure svg[aria-label="Bit in ordine temporale"] {
+    font-size: 11px;
+  }
+  dialog.calculator {
+    padding: 15px;
+  }
+  .train form .primary {
+    min-width: 0;
+  }
+}
+@media (max-width: 370px) {
+  .launch button {
+    font-size: 11px;
+  }
+  .launch button svg {
+    width: 16px;
+  }
+  .keys {
+    gap: 5px;
+  }
+  .keys button.functionKey {
+    font-size: 12px;
+  }
+}
+
+.tinyBrand {
+  display: none;
+}
+@media (max-width: 740px) {
+  header .tinyBrand {
+    display: flex;
+    padding: 5px 0;
+    gap: 7px;
+    line-height: 1;
+    font-family: Manrope, sans-serif;
+    font-size: 17px;
+    color: var(--fg);
+    letter-spacing: -0.03em;
+  }
+  .tinyBrand img {
+    border-radius: 8px;
+  }
+  header .pomo {
+    margin: 0;
+    padding: 8px;
+    gap: 5px;
+  }
+}
+@media (max-width: 365px) {
+  .tinyBrand b {
+    display: none;
+  }
+  header button {
+    padding: 7px;
+  }
+}
+.studyFigure .chosen {
+  fill: #5734d4;
+}
+.studyFigure .free {
+  fill: var(--line);
+}
+.probe {
+  fill: var(--success);
+  stroke: var(--paper);
+  stroke-width: 1.75;
+}
+.explore {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: auto;
+  max-width: 460px;
+  color: var(--fg);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.explore input[type="range"] {
+  flex: none;
+  padding: 0;
+  width: calc(75% + 15px);
+  margin: 0 0 0 13%;
+  min-height: 26px;
+  accent-color: var(--accent);
+  cursor: ew-resize;
+}
+.explore output {
+  background: var(--paper);
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+/* From the method to the individual calculation */
+#guideButton {
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--line));
+  background: var(--tint);
+  color: var(--accent);
+  padding: 12px 15px;
+  margin-bottom: 16px;
+  justify-content: flex-start;
+  font-weight: 700;
+}
+#guideButton svg:last-child {
+  margin-left: auto;
+}
+#guideButton[aria-expanded="true"] svg:last-child {
+  transform: rotate(90deg);
+}
+#walk:focus {
+  outline: none;
+}
+#walk {
+  scroll-margin: 80px 0 106px;
+}
+.guided {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  margin: 0 0 22px;
+  box-shadow: var(--shade);
+  background: var(--paper);
+}
+.guided > .row:first-child {
+  color: var(--accent);
+  font-size: 13px;
+}
+.guided > .row:first-child button {
+  padding: 7px;
+  border: 0;
+}
+.guided > .line {
+  margin: 8px 0 16px;
+}
+.guided > .line i {
+  background: var(--success);
+}
+.walkText {
+  margin: 15px 0;
+}
+.walkText .step {
+  border: 0;
+}
+.walkText small,
+.concept small {
+  color: var(--accent);
+}
+.walkText .step strong,
+.step strong {
+  display: block;
+  color: var(--fg);
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+.walkText .step > div {
+  line-height: 1.75;
+}
+.concept {
+  background: color-mix(in srgb, var(--tint) 48%, var(--paper));
+  border-radius: 13px;
+  margin: 17px 0 13px;
+  padding: 16px;
+}
+.concept h3 {
+  margin: 6px 0;
+}
+.concept p,
+.targets,
+.checkpoint,
+.previousStep p {
+  font-size: 14px;
+  letter-spacing: 0;
+  font-weight: 450;
+  line-height: 1.68;
+  color: var(--fg);
+  margin: 7px 0;
+}
+.concept details,
+.previousStep {
+  margin-top: 11px;
+  border: 0;
+}
+.concept details p {
+  padding: 0 0 0 12px;
+  border-left: 3px solid var(--tone);
+}
+.concept summary,
+.previousStep summary {
+  font-size: 13px;
+}
+.walkText .concept {
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+.targets {
+  padding: 12px;
+  background: var(--bg);
+  border-radius: 12px;
+  font-size: 13px;
+}
+.targets b,
+.checkpoint b {
+  display: block;
+}
+.checkpoint {
+  padding: 12px 14px;
+  background: color-mix(in srgb, var(--success) 8%, var(--paper));
+  border-radius: 12px;
+  margin: 14px 0;
+}
+.checkpoint b {
+  color: var(--success);
+}
+.step {
+  overflow-wrap: anywhere;
+}
+.step > div {
+  max-width: 100%;
+}
+@media (max-width: 740px) {
+  #guideButton {
+    width: 100%;
+  }
+  .guided,
+  .concept {
+    padding: 12px;
+  }
+  .guided button {
+    font-size: 12px;
+  }
+  .guided .row {
+    gap: 7px;
+  }
+  .walkText .step {
+    padding: 12px 0;
+  }
+  .walkText .step > b {
+    width: 24px;
+    height: 24px;
+  }
+}
