@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 1.2.0-beta.1
+
+- Nuova sezione Teoria con ricerca, filtri, esempi svolti e domande di ripasso per le sette materie.
+- Problemi con risultati intermedi e richieste combinate. La selezione delle varianti tiene conto anche degli esercizi saltati.
+- Correzione per componente, spiegazioni su errori specifici, secondo tentativo sui soli punti errati e punteggio parziale in simulazione.
+- Android installa Axiom Studio accanto alla 1.1. Consultare la [guida al trasferimento](README.md#passare-dalla-11-su-android) prima di rimuovere la precedente app.
+
 ## 1.1.0-beta.1
 
 - Pomodoro con pausa precisa, ripristino, cicli da quattro, durate configurabili e chiusura del pannello separata dall’azzeramento.

@@ -1,3 +1,4 @@
+import { fresh, exercise, replay, assess, asParts } from "./coach.js";
 import { extras } from "./formulas.js";
 import {
   clockState,
@@ -8,7 +9,7 @@ import {
   pauseOrStart,
   phases,
 } from "./pomodoro.js";
-import { courses as C, topics as T, task, correct, calendar } from "./data";
+import { courses as C, topics as T, task, calendar } from "./data";
 import katex from "katex";
 import clean from "dompurify";
 import { unzipSync } from "fflate";
@@ -27,6 +28,7 @@ import {
   Languages,
   LayoutDashboard,
   BookOpen,
+  LibraryBig,
   Dumbbell,
   CalendarDays,
   SquareTerminal,
@@ -69,6 +71,7 @@ const icons = {
   Languages,
   LayoutDashboard,
   BookOpen,
+  LibraryBig,
   Dumbbell,
   CalendarDays,
   SquareTerminal,
@@ -160,7 +163,8 @@ let page = "home",
   co = T[db.last].course,
   id = db.last,
   mode = 0,
-  level = 3,
+  level =
+    Number.isInteger(db.level) && db.level >= 1 && db.level <= 7 ? db.level : 3,
   seed = 1,
   show = 0,
   tried = false,
@@ -194,6 +198,7 @@ const save = () => {
 const nav = [
   ["home", "Panoramica", "LayoutDashboard"],
   ["courses", "Materie", "BookOpen"],
+  ["theory", "Teoria", "LibraryBig"],
   ["practice", "Allenamento", "Dumbbell"],
   ["exam", "Sessioni ed esami", "CalendarDays"],
   ["formula", "Formulario", "Sigma"],
@@ -235,6 +240,7 @@ function go(p, i) {
     toast("Consegna o termina la simulazione prima di uscire.");
     return;
   }
+  if (p === "exam" && page !== "exam") review = null;
   if (i != null) co = i;
   flash = null;
   page = p;
@@ -245,6 +251,7 @@ function go(p, i) {
   window.scrollTo(0, 0);
 }
 function learn(i) {
+  theoryOrigin = page === "theory" || (page === "learn" && theoryOrigin);
   db.last = id = i;
   save();
   go("learn", T[i].course);
@@ -256,11 +263,14 @@ function render() {
   stopper = null;
 
   const selected =
-    { learn: "courses", topic: "courses", train: "practice", tools: "lab" }[
-      page
-    ] || page;
+    {
+      learn: theoryOrigin ? "theory" : "courses",
+      topic: "courses",
+      train: "practice",
+      tools: "lab",
+    }[page] || page;
   $("aside").innerHTML =
-    `<div class="brand"><img src="logo.svg" width="36">Axiom</div><small>STUDIO</small>${map(nav, ([p, t, k], i) => (i === 4 ? "<small>STRUMENTI</small>" : "") + B(I(k) + t, `go('${p}')`, p == selected ? "active" : ""))}<div class="by"><b>AXIOM</b> &nbsp; 1.1<br>Sviluppata da Wu Xuan</div>`;
+    `<div class="brand"><img src="logo.svg" width="36">Axiom</div><small>STUDIO</small>${map(nav, ([p, t, k], i) => (i === 5 ? "<small>STRUMENTI</small>" : "") + B(I(k) + t, `go('${p}')`, p == selected ? "active" : ""))}<div class="by"><b>AXIOM</b> &nbsp; 1.2<br>Sviluppata da Wu Xuan</div>`;
   $("header").innerHTML =
     B(I("Menu"), "document.body.classList.toggle('open')", "mobile", "Menu") +
     `<strong>Informatica <span>/</span> 1° anno</strong><div class="push"></div>` +
@@ -278,11 +288,10 @@ function render() {
       "avatar",
       "Profilo",
     );
-  $("nav").innerHTML = map([0, 1, 2, 4, 6], (i) => {
+  $("nav").innerHTML = map([0, 1, 2, 3, 5], (i) => {
     const [key, label, icon] = nav[i];
     return B(
-      I(icon, 20) +
-        ["Home", "Materie", "Esercizi", "", "Formule", "", "Appunti"][i],
+      I(icon, 20) + ["Home", "Materie", "Teoria", "Esercizi", "", "Formule"][i],
       `go('${key}')`,
       selected === key ? "active" : "",
       label,
@@ -292,6 +301,7 @@ function render() {
   main.innerHTML = {
     home,
     courses: subjects,
+    theory: theoryLibrary,
     topic,
     learn: lesson,
     practice,
@@ -306,6 +316,7 @@ function render() {
     tools,
   }[page]();
   applyTheme();
+  if (page === "theory") theoryResults();
   if (page === "formula") filterForms(formPage);
   if (page === "courses" || page === "home")
     for (const e of $$(".card"))
@@ -315,7 +326,8 @@ function render() {
       );
   if (page === "lab") editor();
   if (page === "docs") listFiles();
-  if (page === "train") $("#answer").focus({ preventScroll: true });
+  if (page === "train" && matchMedia("(pointer:fine)").matches)
+    $("#answer").focus({ preventScroll: true });
   if (page === "tools") plot();
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
     main.animate(
@@ -482,21 +494,141 @@ const steps = (x, n = x.steps.length) =>
   map(
     x.steps.slice(0, n),
     (s, i) =>
-      `<div class="step"><b>${i + 1}</b><div>${rich(s)}<details><summary>Perché?</summary>${[T[x.id].easy, T[x.id].theory, T[x.id].trap][Math.min(2, i)]}</details></div></div>`,
+      `<div class="step"><b>${i + 1}</b><div>${rich(s)}<details><summary>Perché?</summary>${esc([T[s.startsWith("B · ") && x.related != null ? x.related : x.id].easy, T[s.startsWith("B · ") && x.related != null ? x.related : x.id].theory, T[s.startsWith("B · ") && x.related != null ? x.related : x.id].trap][Math.min(2, i)])}</details></div></div>`,
   );
+let libraryFilter = -1,
+  libraryQuery = "",
+  theoryOrigin = false;
+const intros = [
+  [
+    "Dalle equazioni alle trasformazioni",
+    "Pensa ad Ax = b come alla ricerca dei vettori che A manda in b. Gauss ti dice se ne esiste uno. Il nucleo descrive tutte le direzioni che puoi aggiungergli senza cambiare b.",
+    "Se due vettori x e y hanno la stessa immagine, dove si trova x−y?",
+    "Nel nucleo. Per linearità A(x−y) = Ax−Ay = 0. Se il nucleo contiene solo lo zero, x e y devono coincidere.",
+  ],
+  [
+    "Dal singolo bit alla CPU",
+    "Una rete combinatoria associa un’uscita agli ingressi di adesso. Aggiungendo registri conservi uno stato. Il controllore decide quali operazioni eseguire sui dati a ogni fronte di clock.",
+    "Come può la stessa sequenza di bit rappresentare 255 e −1?",
+    "Su otto bit, 11111111 senza segno somma tutti i pesi da 1 a 128. In complemento a due il peso più alto diventa −128, quindi gli altri 127 lasciano −1.",
+  ],
+  [
+    "Dal limite alla variazione",
+    "Il limite descrive ciò che accade avvicinandosi a un punto. Per la derivata osservi il limite delle pendenze delle secanti. Con l’integrale ricostruisci una variazione totale sommando contributi locali.",
+    "Perché una derivata nulla non basta per trovare un minimo?",
+    "Considera x³. La derivata 3x² si annulla in zero ed è positiva su entrambi i lati. La funzione continua a crescere, quindi manca il cambio di segno necessario nel normale test di monotonia per un minimo stretto.",
+  ],
+  [
+    "Regole, esempi e dimostrazioni",
+    "Quando leggi una proposizione identifica prima l’insieme degli oggetti e poi il quantificatore. Un esempio basta per una proposizione esistenziale. Per una proposizione universale devi coprire tutti i casi o trovare un controesempio.",
+    "Una relazione riflessiva e simmetrica è sempre transitiva?",
+    "No. Su {1,2,3} prendi le tre coppie diagonali e le due coppie 1↔2 e 2↔3 nei due versi. Manca (1,3), richiesta dalla transitività.",
+  ],
+  [
+    "Seguire l’esecuzione di un programma",
+    "Per ogni istruzione separa l’oggetto in memoria, il suo indirizzo e il valore letto. Per un ciclo scrivi una riga di tabella prima di entrare e una dopo ciascun aggiornamento. Per una funzione ricorsiva distingui chiamata e ritorno.",
+    "Cosa cambia tra (*p)++ e p++?",
+    "La prima espressione incrementa il valore dell’oggetto puntato. La seconda sposta il puntatore di un elemento. Devi avere un puntatore valido e rispettare i limiti dell’array.",
+  ],
+  [
+    "Dai dati a un modello",
+    "La statistica descrittiva riassume i dati osservati. La probabilità assegna pesi agli esiti possibili. Quando una nuova informazione restringe gli esiti, cambia il denominatore che usi per confrontarli.",
+    "Quando conviene usare il complementare?",
+    "Per almeno un successo spesso è più semplice calcolare zero successi. In tre prove indipendenti con p = 1/2 ottieni 1 − (1/2)³ = 7/8.",
+  ],
+  [
+    "Scegliere una struttura dal contesto",
+    "Prima di tradurre individua l’indicatore temporale, il verbo principale e la funzione del connettivo. Verifica poi se la frase richiede un nome, una forma in -ing o un’intera subordinata.",
+    "Come si passa da Although it was raining a una forma con despite?",
+    "Despite the rain oppure Despite it being rainy. Dopo despite serve un gruppo nominale o una costruzione in -ing. Although introduce invece una proposizione completa.",
+  ],
+];
+function theoryLibrary() {
+  return (
+    head(
+      "Teoria",
+      "Lezioni, esempi svolti e domande di ripasso per le sette materie.",
+    ) +
+    `<div class="row wrap formulaFilter" id="theoryFilters"><input type="search" placeholder="Cerca un concetto, per esempio nucleo" aria-label="Cerca nella teoria" oninput="theoryResults(true)" value="${esc(libraryQuery)}">${select(["Tutte le materie", ...C.map((c) => c[0])], libraryFilter + 1, "theoryResults(true)")}</div>
+ <div class="row spread heading2"><b id="lessonCount" role="status"></b>${B("Azzera filtri", "openTheory(-1)", "text")}</div>
+ <div id="libraryResults"></div>`
+  );
+}
+function openTheory(i = -1) {
+  libraryFilter = i;
+  libraryQuery = "";
+  go("theory");
+}
+function theoryResults(fromInput = false) {
+  if (fromInput) {
+    libraryFilter = +$("#theoryFilters select").value - 1;
+    libraryQuery = $("#theoryFilters input").value;
+  }
+  const keys = normSearch(libraryQuery).split(/\s+/);
+  let number = 0;
+  const html = map(C, (c, i) => {
+    if (libraryFilter !== -1 && libraryFilter !== i) return "";
+    const [title, desc, check, answer] = intros[i];
+    const pool = topics(i).filter((t) => {
+      const hay = normSearch(
+        [
+          c[0],
+          t.unit,
+          t.title,
+          t.easy,
+          t.theory,
+          t.trap,
+          ...extras.filter((e) => e.lesson === t.id).map((e) => e.title),
+        ].join(" "),
+      );
+      return keys.every((k) => hay.includes(k));
+    });
+    if (!pool.length) return "";
+    number += pool.length;
+    return box(
+      `<div class="row">${chip(i)}<div><small>${termName(c[2])} · ${c[1]} CFU</small><h2>${c[0]}</h2></div></div>
+    <h3 class="spaced">${title}</h3><p>${desc}</p><details class="selfcheck"><summary>${check}</summary><p>${answer}</p></details>
+    ${map([...new Set(pool.map((t) => t.unit))], (unit) => {
+      const items = pool.filter((t) => t.unit === unit);
+      return `<details class="chapter" ${libraryQuery || libraryFilter !== -1 ? "open" : ""}><summary><b>${unit}</b><span class="sub">${items.length}</span>${I("ChevronRight", 17)}</summary><div>${map(items, (t) => `<div class="chapterRow">${B(I("BookOpen", 16) + t.title, "learn(" + t.id + ")", "lessonLink")}${favorite(t)}</div>`)}</div></details>`;
+    })}`,
+      "theoryCourse",
+    );
+  });
+  $("#lessonCount").textContent = number + " lezioni su " + T.length;
+  $("#libraryResults").innerHTML =
+    html ||
+    box(
+      "Nessuna lezione trovata. Prova con un termine più breve o cambia materia.",
+    );
+}
+function relatedTheory(t) {
+  const list = extras.filter((f) => f.lesson === t.id);
+  return list.length
+    ? box(
+        `<h3>Regole ed esempi</h3>${map(list, (f) => `<details class="deepRule"><summary>${esc(f.title)}</summary>${formula(f)}<p>${esc(f.theory)}</p><div class="example"><b>Applicazione</b> ${esc(f.example)}</div></details>`)}`,
+        "deepRules",
+      )
+    : "";
+}
+
 function lesson() {
   let t = T[id],
-    x = task(id, 77, 2),
+    x = mode === 1 ? exercise(id, 77, 5, "case") : task(id, 77, 2),
     list = topics(co),
     j = list[list.findIndex((t) => t.id === id) + 1],
     src =
-      co === 0 && id <= 64
-        ? "Modello didattico · prove di Algebra lineare 2021–24"
-        : co === 1 && id <= 64
-          ? "Modello didattico · Architettura 2025 e programma attuale"
-          : "Modello didattico Axiom";
+      mode === 1
+        ? "Problema guidato Axiom"
+        : co === 0 && id <= 64
+          ? "Modello didattico · prove di Algebra lineare 2021–24"
+          : co === 1 && id <= 64
+            ? "Modello didattico · Architettura 2025 e programma attuale"
+            : "Modello didattico Axiom";
   return (
-    B(I("ArrowLeft") + C[co][0], "go('topic')", "text") +
+    (theoryOrigin
+      ? B(I("ArrowLeft") + "Teoria", "go('theory')", "text")
+      : B(I("ArrowLeft") + C[co][0], "go('topic')", "text")) +
     head(t.title, t.unit, favorite(t)) +
     tabs(
       ["Da zero", "Universitaria", "Ripasso"],
@@ -506,8 +638,9 @@ function lesson() {
     box(
       `<h3>${["L’idea", "Definizione e metodo", "Da ricordare"][mode]}</h3><p>${[t.easy, t.theory, t.trap][mode]}</p>${formula(t)}${mode !== 2 ? "<p>" + (mode ? t.easy : t.theory) + '</p><div class="hint">' + I("Lightbulb") + t.trap + "</div>" : ""}`,
     ) +
+    relatedTheory(t) +
     box(
-      `<small>ESEMPIO SVOLTO</small><h3>${rich(x.q)}</h3>${mode === 2 ? "" : steps(x)}<p><b>Risposta · ${x.ans}</b></p><p class="sub">${src}</p><div class="row wrap">${B("Allenati " + I("ArrowRight"), "drill(window.id)", "primary")}${B(I("NotebookPen") + " Appunti", "newNote(window.id)")}${B("Formulario", `courseForms(${co})`)}${co === 4 || co === 1 ? B("Apri editor", `openLab('${co === 4 ? "C" : "Verilog"}')`) : ""}${j?.course === co ? B("Avanti", `learn(${j.id})`) : ""}</div>`,
+      `<small>ESEMPIO SVOLTO</small><h3>${rich(x.q)}</h3>${mode === 2 ? "" : steps(x)}<p><b>Risposta · ${x.parts ? x.parts.map((p) => esc(p.label) + " = " + esc(p.value)).join(" · ") : x.ans}</b></p><p class="sub">${src}</p><div class="row wrap">${B("Allenati " + I("ArrowRight"), "drill(window.id)", "primary")}${B(I("NotebookPen") + " Appunti", "newNote(window.id)")}${B("Formulario", `courseForms(${co})`)}${co === 4 || co === 1 ? B("Apri editor", `openLab('${co === 4 ? "C" : "Verilog"}')`) : ""}${j?.course === co ? B("Avanti", `learn(${j.id})`) : ""}</div>`,
     )
   );
 }
@@ -612,41 +745,138 @@ function practice() {
   return (
     head(
       "Allenamento",
-      "I livelli regolano soprattutto la grandezza dei dati. Le prove linguistiche hanno varianti fisse.",
+      "Dalle basi ai problemi con più passaggi. Dal livello Esame trovi anche prove composte con due quesiti collegati.",
     ) +
     box(
-      `<div class="row wrap">${courses()}${select(levels, level - 1, "level=+this.value+1")}${B("Casuale", "drill(randomTopic())", "primary") + B("Flashcard", "nextCard()")}</div>`,
+      `<div class="row wrap">${courses()}${select(levels, level - 1, "pickLevel(+this.value+1)")}${B("Casuale", "drill(randomTopic())", "primary") + B("Flashcard", "nextCard()")}</div>`,
     ) +
     chapters(co, true)
   );
 }
-const rand = () => Math.floor(Math.random() * 1e8),
-  randomTopic = () => topics(co)[rand() % topics(co).length].id;
-function drill(i, v = rand(), l = level) {
-  db.last = id = i;
+let current = null;
+db.seen = Array.isArray(db.seen)
+  ? db.seen.filter((x) => x && Number.isInteger(x.id)).slice(0, 240)
+  : [];
+const rand = () => Math.floor(Math.random() * 1e8);
+function randomTopic() {
+  const pool = topics(co),
+    last = db.seen.slice(0, Math.min(5, pool.length - 1)).map((x) => x.id);
+  const open = pool.filter((t) => !last.includes(t.id) && t.id !== id);
+  const options = open.length ? open : pool.filter((t) => t.id !== id);
+  return options[rand() % options.length]?.id ?? pool[0].id;
+}
+function pickLevel(l) {
+  db.level = level = l;
   save();
-  level = l;
-  seed = v;
+}
+function drill(i, v, l = level, kind = "base") {
+  if (exam) return;
+  db.last = id = i;
+  current = v == null ? fresh(i, l, db.seen) : exercise(i, v, l, kind);
+  pickLevel(l);
+  seed = current.seed;
   show = 0;
   help = false;
   tried = false;
   start = now();
   go("train", T[id].course);
 }
+function retryLog(i) {
+  const t = db.history[i];
+  drill(t.id, t.seed, t.level, t.kind || "base");
+}
+function fields(x, existing = "", testing = false) {
+  const values = asParts(x, existing);
+  return `<div class="answerFields ${x.parts.length === 1 ? "single" : ""}">${map(
+    x.parts,
+    (p, i) =>
+      `<label><span>${esc(p.label)}</span><input id="${testing ? "examPart" + i : i ? "part" + i : "answer"}" class="partAnswer" value="${esc(values[i])}" autocapitalize="off" spellcheck="false" maxlength="160" autocomplete="off" oninput="${testing ? "exam.a[exam.i]=readParts();saveExam()" : "clearMark()"}" placeholder="${p.type === "number" ? "Numero o frazione" : p.type === "bits" ? p.value.length + " bit" : "Risposta"}"></label>`,
+  )}</div>`;
+}
+function readParts() {
+  return $$(".partAnswer").map((e) => e.value.trim());
+}
+function clearMark() {
+  for (const e of $$(".partAnswer")) e.removeAttribute("aria-invalid");
+  const panel = $("#feedback");
+  if (panel) panel.replaceChildren();
+}
 function train() {
-  let x = task(id, seed, level),
-    t = T[id];
+  const x = current,
+    t = T[x.id];
   return (
     head(
       t.title,
-      C[co][0] + " · #" + seed,
+      C[t.course][0] +
+        " · " +
+        {
+          base: "Esercizio mirato",
+          case: "Problema guidato",
+          duo: "Due quesiti",
+          set: "Prova composta",
+        }[x.kind],
       B("Cambia argomento", "go('practice')"),
     ) +
-    box(
-      `<div class="row wrap">${select(levels, level - 1, "drill(window.id,seed,+this.value+1)")}${B("Nuova variante " + I("RotateCcw"), "drill(window.id)")}</div><h2 class="question">${rich(x.q)}</h2><form class="row wrap" onsubmit="event.preventDefault();window.answer()"><input autocomplete="off" id="answer" required placeholder="La tua risposta">${B("Verifica", "", "primary")}</form><div id="feedback" aria-live="polite"></div><div class="row wrap spaced">${B(I("Lightbulb") + " Indizio", "hint()")}${B("Passo successivo", "reveal(1)")}${B("Soluzione completa", "reveal(100)")}${B("Teoria", "theory()")}</div><div id="info"></div><div id="solution"></div>`,
-    ) +
+    box(`<div class="row wrap spread">${select(levels, level - 1, "drill(window.id,undefined,+this.value+1)")}${B("Nuova variante " + I("RotateCcw"), "drill(window.id)")}</div>
+ <h2 class="question">${rich(x.q)}</h2>
+ <form onsubmit="event.preventDefault();window.answer()">${x.parts.length > 1 ? '<p class="sub">Puoi verificare anche una risposta parziale. Compila un campo per ogni risultato.</p>' : ""}
+ ${fields(x)}<div class="row wrap spaced">${B("Verifica", "", "primary")}<span class="sub">Conta il primo tentativo.</span></div></form>
+ <div id="feedback" aria-live="polite"></div><div class="row wrap spaced">${B(I("Lightbulb") + " Indizio", "hint()")}${B("Passo successivo", "reveal(1)")}${B("Soluzione completa", "reveal(100)")}${B("Teoria", "theory()")}</div><div id="info"></div><div id="solution"></div>`) +
     `<div class="row wrap">${B("Appunti", "newNote(window.id)")}${B("Altro argomento " + I("ArrowRight"), "drill(randomTopic())", "text")}</div>`
   );
+}
+function feedback(x, mark) {
+  const { right, total, ok, missing } = mark;
+  const title = ok
+    ? "Corretto!"
+    : missing
+      ? "Risposta non inserita"
+      : right
+        ? "Parzialmente corretto"
+        : "Da correggere";
+  const items = map(
+    mark.results,
+    (
+      p,
+    ) => `<div class="resultLine ${p.ok ? "passed" : "missed"}"><div class="row"><span class="markIcon">${I(p.ok ? "Check" : "X", 16)}</span><b>${esc(p.label)}</b><span class="push">${p.ok ? "Giusto" : p.input ? "Da correggere" : "Mancante"}</span></div>
+ <div class="given">${p.ok ? "Hai scritto <b>" + esc(p.input) + "</b>" : "La tua risposta <s>" + esc(p.input || "—") + "</s> · Risultato <b>" + esc(p.value) + "</b>"}</div>
+ ${p.note ? "<p>" + esc(p.note) + "</p>" : ""}${!p.ok && p.why ? "<p>" + rich(p.why) + "</p>" : ""}</div>`,
+  );
+  return `<div class="correction"><div class="row spread"><h3>${title}</h3><b>${right} / ${total}</b></div>${items}
+ ${!ok ? `<details class="selfcheck" ${right === 0 || mark.results.some((p) => !p.ok && !p.why) ? "open" : ""}><summary>Come si risolve, passo per passo</summary>${steps(x)}</details>` : ""}</div>`;
+}
+function answer() {
+  const x = current,
+    raw = readParts(),
+    mark = assess(x, raw);
+  if (mark.missing)
+    return toast("Scrivi almeno un risultato prima di verificare.");
+  if (!tried) log(x, mark.ok, raw, help, Math.round((now() - start) / 1000));
+  for (const [i, e] of $$(".partAnswer").entries()) {
+    e.value = mark.results[i].input;
+    e.setAttribute("aria-invalid", String(!mark.results[i].ok));
+  }
+  $("#feedback").innerHTML =
+    feedback(x, mark) +
+    (mark.ok
+      ? ""
+      : `<div class="row wrap">${B("Riprova i punti errati", "retryParts()", "primary")}${B("Nuova variante", "drill(window.id)")}</div>`);
+  tried = true;
+  if (mark.ok) reveal(100);
+  else {
+    help = true;
+    show = 0;
+    $("#solution").replaceChildren();
+  }
+}
+function retryParts() {
+  let first;
+  for (const e of $$(".partAnswer[aria-invalid=true]")) {
+    e.value = "";
+    first ??= e;
+  }
+  clearMark();
+  first?.focus();
 }
 function log(x, ok, a, h = false, seconds = 0) {
   let s = db.stats[x.id] || { streak: 0 },
@@ -655,20 +885,19 @@ function log(x, ok, a, h = false, seconds = 0) {
     streak,
     due: now() + (streak ? 86400000 * Math.min(30, 2 ** (streak - 1)) : 0),
   };
-  db.history.unshift({ ...x, ok, a, h, seconds, when: now() });
+  db.history.unshift({
+    id: x.id,
+    seed: x.seed,
+    level: x.level,
+    kind: x.kind || "base",
+    ok,
+    a,
+    h,
+    seconds,
+    when: now(),
+  });
   db.history.length = Math.min(600, db.history.length);
   save();
-}
-function answer() {
-  let a = $("#answer").value,
-    x = task(id, seed, level),
-    ok = correct(a, x.ans);
-  if (!a.trim()) return toast("Scrivi una risposta prima di verificare.");
-  if (!tried) log(x, ok, a, help, Math.round((now() - start) / 1000));
-  $("#feedback").innerHTML =
-    `<p class="${ok ? "good" : "bad"}">${ok ? "Corretto! " + (tried ? "Ora prova una variante senza aiuti." : "Ottimo lavoro.") : "Riprova. " + T[id].trap}</p>${tried ? "" : '<p class="sub">Il primo tentativo è salvato nei progressi.</p>'}`;
-  tried = true;
-  if (ok) reveal(100);
 }
 function hint() {
   help = true;
@@ -676,16 +905,32 @@ function hint() {
 }
 function theory() {
   help = true;
-  $("#info").innerHTML = formula(T[id]) + T[id].theory;
+  $("#info").innerHTML = [
+    id,
+    ...(current.related == null ? [] : [current.related]),
+  ]
+    .map((i) =>
+      box(
+        "<h3>" +
+          esc(T[i].title) +
+          "</h3>" +
+          formula(T[i]) +
+          "<p>" +
+          esc(T[i].theory) +
+          "</p>" +
+          B("Apri lezione", "learn(" + i + ")", "text"),
+      ),
+    )
+    .join("");
 }
 function reveal(n) {
   help = true;
-  let x = task(id, seed, level);
+  let x = current;
   show += n;
   $("#solution").innerHTML =
     steps(x, show) +
     (show >= x.steps.length
-      ? `<b>Risposta · ${x.ans}</b> ${B("Prossimo", "drill(window.id)", "primary")}`
+      ? `<p><b>Risposta · ${x.parts.map((p) => esc(p.label) + " = " + esc(p.value)).join(" · ")}</b></p> ${B("Prossimo", "drill(window.id)", "primary")}`
       : "");
 }
 
@@ -694,6 +939,17 @@ const periods = [
   ["Estiva", "14 giugno – 30 luglio", "2027-06-14", "2027-07-30"],
   ["Autunnale", "1 – 30 settembre", "2027-09-01", "2027-09-30"],
 ];
+function reviewAnswer(item, answer) {
+  const x = replay(item),
+    mark = assess(x, answer);
+  return (
+    feedback(x, mark) +
+    (mark.ok
+      ? "<details><summary>Procedimento</summary>" + steps(x) + "</details>"
+      : "") +
+    B("Allenati sullo stesso argomento", "drill(" + x.id + ")", "text")
+  );
+}
 function exams() {
   if (exam) {
     let x = exam.tasks[exam.i];
@@ -704,7 +960,7 @@ function exams() {
         '<h2 id="left"></h2>',
       ) +
       box(
-        `<div class="row wrap">${map(exam.tasks, (_, i) => B(i + 1, `exam.i=${i};saveExam();render()`, i === exam.i ? "primary" : exam.a[i] ? "fav" : ""))}</div><h2 class="question">${rich(x.q)}</h2><input placeholder="Risposta" value="${esc(exam.a[exam.i])}" oninput="exam.a[exam.i]=this.value;saveExam()"><div class="row spread spaced">${B("Termina", "finish(false)")}${exam.i + 1 < exam.tasks.length ? B("Avanti", "exam.i++;saveExam();render()", "primary") : B("Consegna", "finish(false)", "primary")}</div>`,
+        `<div class="row wrap">${map(exam.tasks, (_, i) => B(i + 1, `exam.i=${i};saveExam();render()`, i === exam.i ? "primary" : (Array.isArray(exam.a[i]) ? exam.a[i].some(Boolean) : exam.a[i]) ? "fav" : ""))}</div><h2 class="question">${rich(x.q)}</h2>${fields(x, exam.a[exam.i], true)}<div class="row spread spaced">${B("Termina", "finish(false)")}${exam.i + 1 < exam.tasks.length ? B("Avanti", "exam.i++;saveExam();render()", "primary") : B("Consegna", "finish(false)", "primary")}</div>`,
       )
     );
   }
@@ -712,13 +968,13 @@ function exams() {
     return (
       head(
         "Risultato · " + review.score + "/30",
-        "Valutazione indicativa, stesso peso per ciascuna risposta.",
+        review.grading === 2
+          ? "Valutazione indicativa. Ogni quesito ha lo stesso peso e ogni parte corretta dà una frazione del punteggio."
+          : "Simulazione della versione precedente. Il voto originale è conservato.",
         B("Chiudi", "review=null;render()"),
       ) +
       map(review.tasks, (x, i) =>
-        box(
-          `<h3>${rich(x.q)}</h3><p>Hai risposto <b>${esc(review.a[i] || "—")}</b> · Risposta corretta <b>${x.ans}</b></p>${steps(x)}`,
-        ),
+        box(`<h3>${rich(x.q)}</h3>${reviewAnswer(x, review.a[i])}`),
       )
     );
   let w = periods[session],
@@ -737,7 +993,7 @@ function exams() {
  <h3 class="spaced">I miei appelli</h3>${map(evt, (e) => `<p>${e.day.split("-").reverse().join("/")} · ${C[e.co][0]} · ${esc(e.memo)} ${B(I("Trash2"), `db.events.splice(${e.i},1);save();render()`, "", "Rimuovi")}</p>`)}
  <form onsubmit="event.preventDefault();addEvent()" class="row wrap">${courses()}<input type="date" id="day" required min="${w[2]}" max="${w[3]}"><input id="memo" placeholder="Ora, aula o prova">${B(I("Plus") + " Aggiungi", "", "primary")}</form>`) +
     box(
-      `<h3>Simula · ${C[co][0]}</h3><p>${C[co][3]}</p><p>Quiz di allenamento generato, con correzione del risultato. ${!session ? "Filtro didattico sul primo semestre. Le materie annuali possono avere modalità diverse." : ""}</p><div class="row wrap">${courses()}<label>Quesiti <input id="qty" type="number" min="1" max="30" value="6"></label><label>Minuti <input id="duration" type="number" min="1" max="240" value="30"></label>${B(I("Play") + " Avvia", "begin()", "primary")}</div>`,
+      `<h3>Simula · ${C[co][0]}</h3><p>${C[co][3]}</p><p>Quiz con correzione per singolo punto e punteggio parziale. ${!session ? "Filtro didattico sul primo semestre. Le materie annuali possono avere modalità diverse." : ""}</p><div class="row wrap">${courses()}<label>Quesiti <input id="qty" type="number" min="1" max="30" value="6"></label><label>Minuti <input id="duration" type="number" min="1" max="240" value="30"></label>${B(I("Play") + " Avvia", "begin()", "primary")}</div>`,
     ) +
     box(
       "<h3>Storico</h3>" +
@@ -774,14 +1030,10 @@ function begin() {
     last = [];
   for (let i = 0; i < n; i++) {
     if (!last.length) last = [...pool];
-    let t = last.splice(rand() % last.length, 1)[0],
-      x;
-    for (let j = 0; j < 20; j++) {
-      x = task(t.id, rand(), 5);
-      if (!tasks.find((y) => y.q === x.q)) break;
-    }
-    tasks.push(x);
+    const t = last.splice(rand() % last.length, 1)[0];
+    tasks.push(fresh(t.id, 5, db.seen));
   }
+  save();
   exam = { co, tasks, i: 0, a: [], end: now() + 60000 * m };
   saveExam();
   render();
@@ -792,7 +1044,12 @@ function saveExam() {
   try {
     localStorage.axiomExam = JSON.stringify({
       ...exam,
-      tasks: exam.tasks.map(({ id, seed, level }) => ({ id, seed, level })),
+      tasks: exam.tasks.map(({ id, seed, level, kind }) => ({
+        id,
+        seed,
+        level,
+        kind,
+      })),
     });
   } catch {
     toast(
@@ -812,7 +1069,7 @@ function resumeExam() {
       !Array.isArray(x.a)
     )
       throw Error();
-    x.tasks = x.tasks.map((t) => task(t.id, t.seed, t.level));
+    x.tasks = x.tasks.map(replay);
     exam = x;
     co = x.co;
     page = "exam";
@@ -825,16 +1082,26 @@ function finish(auto) {
   let n = 0;
   exam.tasks.forEach((x, i) => {
     let a = exam.a[i] || "",
-      ok = correct(a, x.ans);
-    if (ok) n++;
-    log(x, ok, a);
+      mark = assess(x, a);
+    n += mark.right / mark.total;
+    log(x, mark.ok, a);
   });
   review = {
     ...exam,
+    grading: 2,
     score: Math.round((n * 30) / exam.tasks.length),
     day: date(),
   };
-  db.examlog.unshift(review);
+  db.examlog.unshift({
+    ...review,
+    tasks: review.tasks.map(({ id, seed, level, kind, q }) => ({
+      id,
+      seed,
+      level,
+      kind,
+      q,
+    })),
+  });
   db.examlog = db.examlog.slice(0, 30);
   exam = null;
   localStorage.removeItem("axiomExam");
@@ -861,11 +1128,11 @@ function report() {
     ) +
     box(
       "<h3>Registro dei tentativi</h3>" +
-        map(
-          h,
-          (x, i) =>
-            `<details><summary>${x.ok ? "✓" : "×"} ${T[x.id].title} · ${new Date(x.when).toLocaleDateString("it-IT")} · ${x.seconds}s ${x.h ? "· aiuto" : ""}</summary><p>${rich(x.q)}</p><p>Risposta data · ${esc(x.a)}<br>Corretta · ${esc(x.ans)}</p>${B("Riprova", `drill(${x.id},${x.seed},${x.level})`)}</details>`,
-        ),
+        map(h, (h, i) => {
+          const x = replay(h),
+            mark = assess(x, h.a);
+          return `<details class="register"><summary>${h.ok ? "✓" : "×"} ${T[x.id].title} · ${mark.right}/${mark.total} · ${new Date(h.when).toLocaleDateString("it-IT")} ${h.h ? "· aiuto" : ""}</summary><p class="question">${rich(x.q)}</p>${feedback(x, mark)}<div class="row wrap">${B("Riprova questa traccia", "retryLog(" + i + ")")}${B("Variante diversa", "drill(" + x.id + ")", "text")}</div></details>`;
+        }),
     )
   );
 }
@@ -1030,9 +1297,12 @@ function back() {
     render();
   } else
     go(
-      { learn: "topic", topic: "courses", train: "practice", tools: "lab" }[
-        page
-      ] || "home",
+      {
+        learn: theoryOrigin ? "theory" : "topic",
+        topic: "courses",
+        train: "practice",
+        tools: "lab",
+      }[page] || "home",
     );
   return "handled";
 }
@@ -1458,7 +1728,7 @@ function settings() {
       `<label>Nome<input maxlength="36" value="${esc(db.name)}" onchange="db.name=this.value||'Xuan';save();render()"></label><h3 class="spaced">Backup locale</h3><p>Esporta appunti, progressi, simulazioni, appelli e sorgenti. Libri e prove importati rimangono separati.</p>${B("Esporta JSON", `download(JSON.stringify(db),'Axiom.json')`, "primary")}<label class="file">Ripristina<input type="file" accept=".json" onchange="restore(this.files[0])"></label>`,
     ) +
     box(
-      `<h3>Axiom 1.1 · Wu Xuan</h3><p>App indipendente per Informatica, Università di Verona, Borgo Roma. Anno accademico 2026/27. Gli esercizi di Axiom sono originali e i punteggi sono indicativi. Argomenti e divisione in parti sono percorsi di studio, non un elenco di convocazioni ufficiali.</p><a href="${calendar}" target="_blank" rel="noopener">UniVR ↗</a> · <a href="./licenses.txt" target="_blank">Licenze</a>`,
+      `<h3>Axiom 1.2 · Wu Xuan</h3><p>App indipendente per Informatica, Università di Verona, Borgo Roma. Anno accademico 2026/27. Gli esercizi di Axiom sono originali e i punteggi sono indicativi. Argomenti e divisione in parti sono percorsi di studio, non un elenco di convocazioni ufficiali.</p><a href="${calendar}" target="_blank" rel="noopener">UniVR ↗</a> · <a href="./licenses.txt" target="_blank">Licenze</a>`,
     )
   );
 }
@@ -1504,7 +1774,7 @@ async function restore(f) {
           throw Error();
         return {
           ...h,
-          ...task(h.id, h.seed, h.level),
+          kind: replay(h).kind,
           seconds: Number(h.seconds),
         };
       };
@@ -1521,9 +1791,14 @@ async function restore(f) {
         .filter((e) => Number.isInteger(e.co) && C[e.co] && Array.isArray(e.a))
         .map((e) => ({
           ...e,
-          tasks: e.tasks.map(record),
+          tasks: e.tasks.map((t) => {
+            const r = record(t);
+            return { ...r, q: replay(r).q };
+          }),
           score: Number(e.score),
         })),
+      level: x.level,
+      seen: Array.isArray(x.seen) ? x.seen.slice(0, 240) : [],
       stars: stars.filter((i) => valid(i) || extras.some((t) => t.id === i)),
       mins: Object.fromEntries(
         Object.entries(mins).map(([k, v]) => [k, Number(v)]),
@@ -1692,6 +1967,13 @@ Object.assign(window, {
   drill,
   star,
   answer,
+  openTheory,
+  theoryResults,
+  readParts,
+  clearMark,
+  retryParts,
+  retryLog,
+  pickLevel,
   reveal,
   hint,
   theory,

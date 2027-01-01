@@ -101,25 +101,81 @@ assert ev("db.stars.includes(1099)&&db.notes[0].body==='<b>Gauss</b>'&&timer.ms=
 print("search, theme, semesters, favorite & backup OK")
 ev("go('exam',0)")
 click("main section:nth-last-of-type(2) .primary")
-p.fill("main input","my answer")
+p.locator("main input").first.fill("my answer")
 ev("exam.i=1;saveExam();render()")
 p.reload()
 p.wait_for_selector("#left")
-assert ev("exam.i===1&&exam.a[0]==='my answer'")
+assert ev("exam.i===1&&exam.a[0][0]==='my answer'")
 ev("exam.end=Date.now()-100;saveExam()")
 p.reload()
 p.wait_for_selector("main h1")
-assert ev("!exam&&db.examlog.length===1&&db.examlog[0].a[0]==='my answer'")
+assert ev("!exam&&db.examlog.length===1&&db.examlog[0].a[0][0]==='my answer'")
 print("exam autograde OK")
 for width in [320,390,768,1280]:
  p.set_viewport_size({"width":width,"height":820})
  result=ev("""()=>{let issues=[],check=(key)=>{if(document.body.scrollWidth>innerWidth||document.querySelector('.katex-error'))issues.push(key)};
- for(let key of ['home','courses','practice','exam','formula','lab','tools','docs','report','notes','settings']){go(key);check(key)}
+ for(let key of ['home','courses','theory','practice','exam','formula','lab','tools','docs','report','notes','settings']){go(key);check(key)}
  for(let i=0;i<7;i++){go("topic",i);check("course"+i)}
  courseForms(-1);let cards=0;for(let i=0;i<15;i++){filterForms(i);check("forms"+i);cards+=document.querySelectorAll(".reference").length}
  for(let i=0;i<80;i++){learn(i);check(i)}
  return [cards,issues]}""")
  print(width,result)
  assert result==[180,[]]
+ev("go('home')")
+p.set_viewport_size({"width":390,"height":845})
+p.locator("nav").get_by_text("Teoria",exact=True).click()
+assert "80 lezioni" in p.locator("#lessonCount").inner_text()
+p.fill("#theoryFilters input","gauss")
+p.locator(".lessonLink").first.click()
+p.get_by_text("Universitaria",exact=True).click()
+assert p.locator(".step").count()>=3
+assert ev("window.back()")=="handled"
+assert p.input_value("#theoryFilters input")=="gauss"
+ev("drill(0,444,5,'case')")
+assert p.locator(".partAnswer").count()==4
+ev("reveal(100)")
+solution=p.locator("#solution b").last.inner_text().split(" · ")[1:]
+expected=[x.split(" = ")[1] for x in solution]
+ev("drill(0,444,5,'case')")
+p.locator("#answer").fill(expected[0])
+p.locator("#part1").fill("999")
+p.locator("#part3").fill(expected[3])
+p.get_by_text("Verifica",exact=True).click()
+assert p.locator("#feedback .passed").count()==2
+assert p.locator("#feedback .missed").count()==2
+assert "Mancante" in p.locator("#feedback").inner_text()
+p.get_by_text("Riprova i punti errati").click()
+assert p.input_value("#answer")==expected[0] and p.input_value("#part3")==expected[3]
+assert p.input_value("#part1")==""
+p.locator("#part1").fill(expected[1])
+p.locator("#part2").fill(expected[2])
+p.get_by_text("Verifica",exact=True).click()
+assert p.locator("#feedback .passed").count()==4
+assert not ev("db.history[0].ok")
+before=p.locator(".question").inner_text()
+p.get_by_text("Nuova variante",exact=True).click()
+assert before!=p.locator(".question").inner_text()
+ev("go('report')")
+p.locator(".register summary").first.click()
+p.get_by_text("Riprova questa traccia",exact=True).first.click()
+assert before==p.locator(".question").inner_text()
+p.fill("#answer","-99")
+p.get_by_text("Verifica",exact=True).click()
+assert p.locator("#feedback .step").first.is_visible()
+ev("go('exam',0);review=null;render();document.querySelector('#qty').value=1;begin()")
+ev("exam.tasks=[{...exam.tasks[0]}];exam.a=[exam.tasks[0].parts.map((p,i)=>i===0?p.value:'')];saveExam()")
+points=ev("Math.round(30/exam.tasks[0].parts.length)")
+p.reload()
+p.wait_for_selector("#left")
+ev("finish(true)")
+assert ev("db.examlog[0].score")==points
+assert p.locator(".passed").count()==1
+print("theory, lesson, bookmarks, first try, replay and partial credit OK")
+for width in [320,390,1280]:
+ p.set_viewport_size({"width":width,"height":800})
+ issues=ev("""()=>{let issues=[];for(let i=0;i<80;i++){drill(i,23,7,'set');document.querySelector('#answer').value='?';window.answer();if(document.body.scrollWidth>innerWidth||document.querySelector('.katex-error'))issues.push(i)}return issues}""")
+ assert not issues,(width,issues)
+print("All 80 advanced sets with explanations fit three viewports")
+
 assert not errors,errors
 print("OK")

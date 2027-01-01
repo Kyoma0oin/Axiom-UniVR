@@ -49,10 +49,13 @@
   "public/style.css",
   "src/app.js",
   "src/cc.js",
+  "src/challenges.js",
+  "src/coach.js",
   "src/data.js",
   "src/formulas.js",
   "src/pomodoro.js",
   "test.js",
+  "tests/coach.js",
   "tests/interface.py",
   "window_unix.go",
   "window_windows.go"

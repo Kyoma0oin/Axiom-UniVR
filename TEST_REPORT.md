@@ -1,3 +1,11 @@
+# Collaudo della 1.2.0-beta.1
+
+- `npm test` controlla 80.000 generazioni di base e le 180 schede del formulario, oltre ai test del timer. La suite aggiuntiva verifica 35 tracce per ciascuna combinazione di 80 argomenti e 7 livelli. Nelle 560 serie così ottenute, ciascuna di 35 tracce, nessun enunciato si è ripetuto all’interno della propria serie. Il campione è riproducibile e non garantisce varianti illimitate.
+- Per le 19.600 tracce si verificano anche riproduzione, chiave delle risposte e conteggio parziale. Per 500 casi ciascuno, ulteriori controlli indipendenti verificano le equazioni di Gauss, l’addizione binaria e la varianza campionaria. Manca una revisione didattica manuale di tutte le varianti.
+- `python tests/interface.py` in Chromium verifica ricerca in Teoria, passaggio alla lezione e ritorno, tentativo parziale, correzione completa, nuovo tentativo, cronologia e simulazione con punteggio parziale. Verificati anche Pomodoro, backup, preferiti, tema e scadenza dell’esame. Controllate le lezioni e le schede a 320, 390, 768 e 1280 px e le serie avanzate di tutti gli 80 argomenti a 320, 390 e 1280 px.
+- `go test ./...` superato. Avviato il server del pacchetto Linux estratto dal DEB e confrontato il JavaScript servito con quello della build. Verificati formato e risorse JS e CSS degli eseguibili Windows e macOS, incluse entrambe le architetture del file universale.
+- Android con codice versione 3, identificatore `it.wuxuan.axiom.study`, firme APK v2 e v3 verificate e 314 risorse confrontate byte per byte. Progetto iOS sincronizzato. Le prove automatiche nel browser non sostituiscono il collaudo sui dispositivi fisici. L’installazione e il trasferimento su Android e l’esecuzione nativa su Windows, macOS e iOS restano da verificare.
+
 # Collaudo della 1.1.0-beta.1
 
 - Con `npm test` su Node 24, 80.000 generazioni ripetibili su 80 modelli e 38.842 tracce distinte nel campione. Verifiche strutturali e controlli matematici su un sottoinsieme. Tutte le 180 schede passano il controllo KaTeX. La revisione didattica manuale di ogni variante resta da fare.

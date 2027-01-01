@@ -1,9 +1,9 @@
 {
   "name": "axiom",
-  "version": "1.1.0-beta.1",
+  "version": "1.2.0-beta.1",
   "description": "",
   "scripts": {
-    "test": "node test.js",
+    "test": "node test.js && node tests/coach.js",
     "build": "node build.js"
   },
   "keywords": [],

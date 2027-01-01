@@ -2,27 +2,34 @@
 
 **Sviluppata da Wu Xuan** per il primo anno di Informatica a Verona, Borgo Roma, 2026/27. Applicazione indipendente, in italiano.
 
-## Scarica e installa Axiom 1.1 Beta
+## Scarica e installa Axiom 1.2 Beta
 
-Scegli il tuo dispositivo. I link scaricano i file della [release v1.1.0-beta.1](https://github.com/Kyoma0oin/Axiom-UniVR/releases/tag/v1.1.0-beta.1) senza richiedere un account GitHub.
+Scegli il tuo dispositivo. I link scaricano i file della [release v1.2.0-beta.1](https://github.com/Kyoma0oin/Axiom-UniVR/releases/tag/v1.2.0-beta.1) senza richiedere un account GitHub.
 
 | Sistema | Download | Come avviare Axiom |
 | --- | --- | --- |
-| Windows 10 e 11 · x64 | [Scarica EXE](https://github.com/Kyoma0oin/Axiom-UniVR/releases/download/v1.1.0-beta.1/Axiom-Windows-x64.exe) · 45,3 MiB | Apri l’eseguibile portatile. Richiede Microsoft Edge WebView2 aggiornato. |
-| Android 8 o successivo | [Scarica APK](https://github.com/Kyoma0oin/Axiom-UniVR/releases/download/v1.1.0-beta.1/Axiom-Android.apk) · 32,6 MiB | Apri il file sul telefono e segui le istruzioni di installazione. Aggiorna Android System WebView. |
-| Linux · Debian e Ubuntu amd64 | [Scarica DEB](https://github.com/Kyoma0oin/Axiom-UniVR/releases/download/v1.1.0-beta.1/Axiom-Linux-amd64.deb) · 34,7 MiB | Dalla cartella del download esegui `sudo apt install ./Axiom-Linux-amd64.deb`, poi apri Axiom dal menu. |
-| macOS · Apple Silicon e Intel | [Scarica ZIP universale](https://github.com/Kyoma0oin/Axiom-UniVR/releases/download/v1.1.0-beta.1/Axiom-macOS-Universal.zip) · 69,6 MiB | Estrai lo ZIP e trascina `Axiom.app` in Applicazioni. |
-| iPhone e iPad · iOS e iPadOS 16 o successivi | [Scarica i sorgenti con il progetto Xcode](https://github.com/Kyoma0oin/Axiom-UniVR/archive/refs/tags/v1.1.0-beta.1.zip) | Richiede un Mac. Segui le [istruzioni di compilazione](#iphone-e-ipad). Non è disponibile un IPA firmato. |
+| Windows 10 e 11 · x64 | [Scarica EXE](https://github.com/Kyoma0oin/Axiom-UniVR/releases/download/v1.2.0-beta.1/Axiom-Windows-x64.exe) · 45,4 MiB | Apri l’eseguibile portatile. Richiede Microsoft Edge WebView2 aggiornato. |
+| Android 8 o successivo | [Scarica APK](https://github.com/Kyoma0oin/Axiom-UniVR/releases/download/v1.2.0-beta.1/Axiom-Android.apk) · 32,6 MiB | Apri l’APK e avvia **Axiom Studio**. Se hai la 1.1, segui la procedura qui sotto per trasferire i dati. |
+| Linux · Debian e Ubuntu amd64 | [Scarica DEB](https://github.com/Kyoma0oin/Axiom-UniVR/releases/download/v1.2.0-beta.1/Axiom-Linux-amd64.deb) · 34,7 MiB | Dalla cartella del download esegui `sudo apt install ./Axiom-Linux-amd64.deb`, poi apri Axiom dal menu. |
+| macOS · Apple Silicon e Intel | [Scarica ZIP universale](https://github.com/Kyoma0oin/Axiom-UniVR/releases/download/v1.2.0-beta.1/Axiom-macOS-Universal.zip) · 69,6 MiB | Estrai lo ZIP e trascina `Axiom.app` in Applicazioni. |
+| iPhone e iPad · iOS e iPadOS 16 o successivi | [Scarica i sorgenti con il progetto Xcode](https://github.com/Kyoma0oin/Axiom-UniVR/archive/refs/tags/v1.2.0-beta.1.zip) | Richiede un Mac. Segui le [istruzioni di compilazione](#iphone-e-ipad). Non è disponibile un IPA firmato. |
 
-[Note della versione e tutti i file](https://github.com/Kyoma0oin/Axiom-UniVR/releases/tag/v1.1.0-beta.1) · [Impronte SHA-256 dei pacchetti](https://github.com/Kyoma0oin/Axiom-UniVR/releases/download/v1.1.0-beta.1/SHA256SUMS.txt) · [Codice sorgente della beta](https://github.com/Kyoma0oin/Axiom-UniVR/archive/refs/tags/v1.1.0-beta.1.zip)
+[Note della versione e tutti i file](https://github.com/Kyoma0oin/Axiom-UniVR/releases/tag/v1.2.0-beta.1) · [Impronte SHA-256 dei pacchetti](https://github.com/Kyoma0oin/Axiom-UniVR/releases/download/v1.2.0-beta.1/SHA256SUMS.txt) · [Codice sorgente della beta](https://github.com/Kyoma0oin/Axiom-UniVR/archive/refs/tags/v1.2.0-beta.1.zip)
 
-### Novità della 1.1
+### Passare dalla 1.1 su Android
 
-- **Materie** raccoglie 80 lezioni in capitoli per corso e semestre. I filtri semestrali includono i corsi annuali. Il CLA ha un percorso separato.
-- **Formulario** contiene 180 schede fra formule, teoremi e regole. Puoi cercare più parole, scegliere una materia e salvare le schede con la stella. Le 100 schede di approfondimento includono condizioni ed esempio e rimandano a una lezione e a esercizi dello stesso argomento.
-- In **Impostazioni → Aspetto** scegli Sistema, Chiaro o Scuro. Il cambio di tema mantiene la risposta in corso. Le animazioni rispettano le preferenze di movimento ridotto del dispositivo.
-- La barra in basso permette di passare tra le sezioni più usate da telefono. Il menu in alto contiene tutte le altre.
-- L’aggiornamento mantiene gli identificatori di lezioni e preferiti e converte il vecchio timer. Prima di aggiornare esporta un backup e conserva i PDF originali. Su Android installa sopra la versione precedente senza disinstallarla.
+La nuova firma richiede un’installazione separata. Puoi tenere entrambe le versioni.
+
+1. In Axiom 1.1 apri **Impostazioni → Esporta JSON**. Conserva anche gli ZIP e i PDF originali.
+2. Installa l’APK della 1.2 e apri **Axiom Studio**. In **Impostazioni → Ripristina** seleziona il JSON. Il ripristino sostituisce i dati presenti nella nuova app.
+3. Controlla appunti e progressi, poi reimporta gli originali in **Materiali**. Tieni la 1.1 finché non hai verificato il passaggio.
+
+### Novità della 1.2
+
+- **Teoria** è nella barra inferiore su telefono e nel menu laterale su PC. Cerca un argomento o scegli una materia e un capitolo. Le 80 lezioni hanno tre modalità, con esempi svolti e collegamenti al formulario di 180 schede.
+- **Allenamento** propone anche problemi con più risultati intermedi e richieste abbinate. Per un esempio, prova Gauss a livello Esame. Le varianti ruotano tenendo conto delle ultime 240 tracce, comprese quelle saltate. Le ripetizioni restano possibili.
+- **Correzione** distingue i risultati giusti, errati e mancanti. Può riconoscere un segno invertito, un reciproco o i singoli bit sbagliati. Se sbagli tutto, vedi lo svolgimento completo. La valutazione riguarda i valori nei campi. Un procedimento scritto liberamente richiede una verifica personale.
+- **Riprova i punti errati** conserva le parti esatte. La cronologia registra il primo tentativo. Nelle simulazioni i punti si dividono fra i risultati richiesti da ciascun quesito.
 
 ### Prima di installare
 
@@ -32,7 +39,7 @@ Scegli il tuo dispositivo. I link scaricano i file della [release v1.1.0-beta.1]
 
 ### iPhone e iPad
 
-1. Sul Mac estrai lo [ZIP del progetto](https://github.com/Kyoma0oin/Axiom-UniVR/archive/refs/tags/v1.1.0-beta.1.zip). Apri il Terminale nella cartella che contiene `package.json`.
+1. Sul Mac estrai lo [ZIP del progetto](https://github.com/Kyoma0oin/Axiom-UniVR/archive/refs/tags/v1.2.0-beta.1.zip). Apri il Terminale nella cartella che contiene `package.json`.
 2. Con Node.js 24, npm e Xcode installati, esegui i comandi seguenti.
 
    ```sh
@@ -50,9 +57,9 @@ La versione iOS richiede ancora il collaudo su dispositivo.
 ## Percorso consigliato
 
 1. In **Materiali** importa direttamente i due ZIP e il volume PDF originali. Le verifiche, le scansioni e il libro non sono nel repository o negli eseguibili. Il volume con nome iniziale struttura-e-progetto abilita scorciatoie alle pagine PDF 81, 367, 482 e 768. Gli ZIP vengono letti sul dispositivo, fino a 150 MB per file e 200 MB di contenuto espanso. Importa solo materiale fidato.
-2. In **Materie** scegli un capitolo e passa tra Da zero, Universitaria e Ripasso. Usa la stella per ritrovare una formula, seleziona Appunti per aprire una pagina collegata. In Quaderno seleziona testo e tocca uno dei cinque colori.
-3. In **Allenamento** scrivi le componenti di un vettore separate da spazi. Sono accettate frazioni e risposte decimali con tolleranza 1e-7 per gli scalari. Il primo tentativo determina il ripasso. I livelli variano soprattutto gli intervalli numerici. Le flashcard usano autovalutazione.
-4. In **Sessioni ed esami** scegli la sessione e aggiungi le date personali consultando ESSE3. Il quiz a tempo valuta il risultato con pesi uniformi. Non predice il voto ufficiale. Alla riapertura, la simulazione riparte dalle risposte salvate con la scadenza originale. Se il tempo è terminato, Axiom la corregge automaticamente. In Progressi trovi il ritmo di studio per l’appello più vicino.
+2. In **Teoria** scegli una materia e un capitolo e passa tra Da zero, Universitaria e Ripasso. Usa la stella per ritrovare una formula, seleziona Appunti per aprire una pagina collegata. In Quaderno seleziona testo e tocca uno dei cinque colori.
+3. In **Allenamento** compila un campo per ogni risultato. Puoi usare frazioni o decimali. Per un esercizio più impegnativo scegli **Esame**, **Difficile** o **30 e lode**. Con **Nuova variante** cambi traccia. Le flashcard usano l’autovalutazione.
+4. In **Sessioni ed esami** scegli la sessione e aggiungi le date personali consultando ESSE3. Ogni quesito ha lo stesso peso e ammette un punteggio parziale. Non predice il voto ufficiale. Alla riapertura, la simulazione riparte dalle risposte salvate con la scadenza originale. Se il tempo è terminato, Axiom la corregge automaticamente. In Progressi trovi il ritmo di studio per l’appello più vicino.
 5. In **Laboratorio** usa C con input standard o Verilog con testbench nello stesso file. Il codice resta sul dispositivo. I worker eseguono Clang e Icarus in WebAssembly, con limiti di tempo. Evita codice non fidato o output eccessivo. C non emula processi POSIX. Icarus supporta un sottoinsieme di SystemVerilog. Le sfide C confrontano l’output su quattro input per traccia. Gli Strumenti includono Gauss, tangente di una parabola e full adder.
 6. Il **Pomodoro** parte con 25 minuti di studio e pause da 5 o 15 minuti, modificabili nelle Impostazioni. La X, Esc e il tocco fuori dal pannello lo nascondono. **Pausa** conserva il residuo e **Azzera** interrompe il conteggio. Dopo quattro blocchi Axiom propone la pausa lunga. Ogni fase richiede Avvia. I minuti vengono registrati solo alla fine dello studio. Alla riapertura il timer si aggiorna senza notifiche di sistema.
 7. In **Impostazioni** esporta il backup JSON prima di cancellare i dati dell’app o cambiare dispositivo. Importa solo backup personali. I materiali originali vanno reimportati separatamente. Dati locali in localStorage e IndexedDB. Nessun account o servizio di sincronizzazione. La voce per l’inglese dipende dal dispositivo.
